@@ -1,12 +1,66 @@
+from io import BytesIO
 from urllib.parse import quote
+import qrcode
+from qrcode.constants import ERROR_CORRECT_H
+from django.core.cache import cache
+from django.http import HttpResponse
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib.auth.decorators import login_required, user_passes_test
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import require_GET, require_POST
 from django.contrib import messages
 from django.db.models import ProtectedError, Case, When, Value, IntegerField
 from django.db.models.functions import Lower
 from .models import Category, Product, ProductImage, Order, OrderItem
 from .forms import ProductCreateForm, QuickWhatsAppOrderForm
+
+CANONICAL_SITE_URL = "https://wellfulhome.com/"
+
+
+def _get_client_ip(request):
+    xff = request.META.get("HTTP_X_FORWARDED_FOR")
+    if xff:
+        return xff.split(",")[0].strip()
+    return request.META.get("REMOTE_ADDR", "unknown")
+
+
+@require_GET
+def site_qr_code(request):
+    """
+    Security-hardened QR generator:
+    - Destination is strictly locked to CANONICAL_SITE_URL (zero open-redirect risk).
+    - Per-IP rate-limited and cached in memory to prevent CPU abuse.
+    """
+    client_ip = _get_client_ip(request)
+    rate_key = f"qr_rate:{client_ip}"
+    hits = cache.get(rate_key, 0)
+    if hits >= 60:
+        return HttpResponse("Too many requests.", status=429)
+    cache.set(rate_key, hits + 1, timeout=60)
+
+    png_bytes = cache.get("wellfulhome_canonical_qr_png")
+    if png_bytes is None:
+        qr = qrcode.QRCode(
+            version=None,
+            error_correction=ERROR_CORRECT_H,
+            box_size=14,
+            border=4,
+        )
+        qr.add_data(CANONICAL_SITE_URL)
+        qr.make(fit=True)
+        img = qr.make_image(fill_color="#064e3b", back_color="#ffffff").convert("RGB")
+        buffer = BytesIO()
+        img.save(buffer, format="PNG", optimize=True)
+        png_bytes = buffer.getvalue()
+        cache.set("wellfulhome_canonical_qr_png", png_bytes, timeout=86400)
+
+    response = HttpResponse(png_bytes, content_type="image/png")
+    response["Cache-Control"] = "public, max-age=86400"
+    response["X-Content-Type-Options"] = "nosniff"
+    if request.GET.get("download") == "1":
+        response["Content-Disposition"] = 'attachment; filename="wellfulhome-qr.png"'
+    else:
+        response["Content-Disposition"] = 'inline; filename="wellfulhome-qr.png"'
+    return response
 
 
 def get_ordered_categories():

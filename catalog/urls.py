@@ -5,6 +5,7 @@ app_name = 'catalog'
 
 urlpatterns = [
     path('', views.product_list, name='product_list'),
+    path('qr/', views.site_qr_code, name='site_qr_code'),
     path('category/<slug:slug>/', views.category_detail, name='category_detail'),
     path('product/<slug:slug>/', views.product_detail, name='product_detail'),
     path('product/<int:product_id>/quick-order/', views.quick_order_checkout, name='quick_order_checkout'),

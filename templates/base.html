@@ -185,6 +185,11 @@
                     </div>
                 {% endif %}
 
+                <button type="button" onclick="openQrModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-900/60 border border-emerald-400/50 hover:bg-emerald-900 text-emerald-100 text-xs font-black shadow-xs transition" title="Scan or Download Wellful Home QR Code">
+                    <i data-lucide="qr-code" class="w-3.5 h-3.5 text-emerald-300"></i>
+                    <span class="hidden lg:inline">Site QR</span>
+                </button>
+
                 <button id="navInstallBtn" type="button" onclick="triggerAndroidInstall()" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-900/60 border border-emerald-400/50 hover:bg-emerald-900 text-emerald-100 text-xs font-black shadow-xs transition">
                     <i data-lucide="download" class="w-3.5 h-3.5 text-emerald-300"></i>
                     <span>Install App</span>
@@ -283,7 +288,7 @@
             <div>
                 <h4 class="text-xs uppercase font-bold text-stone-200 tracking-wider mb-4">Support &amp; Orders</h4>
                 <ul class="space-y-2 text-sm">
-                    <li><a href="/#about" class="hover:text-emerald-400 transition">How Wholesale Supply Works</a></li>
+                    <li><button type="button" onclick="openQrModal()" class="hover:text-emerald-400 transition inline-flex items-center gap-1.5"><i data-lucide="qr-code" class="w-3.5 h-3.5 text-emerald-400"></i><span>Scan / Download Site QR Code</span></button></li>
                     <li><a href="https://wa.me/233268229696" class="hover:text-emerald-400 transition">Chat on WhatsApp</a></li>
                     <li><a href="tel:+233268229696" class="hover:text-emerald-400 transition">Help Hotline: +233 (0) 26 822 9696</a></li>
                 </ul>
@@ -478,6 +483,67 @@
                 }
             }
         }
+
+        // 6. Official Site QR Modal Controller
+        function openQrModal() {
+            const modal = document.getElementById('siteQrModal');
+            if (modal) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                document.body.style.overflow = 'hidden';
+                if (window.lucide) lucide.createIcons();
+            }
+        }
+
+        function closeQrModal() {
+            const modal = document.getElementById('siteQrModal');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+                document.body.style.overflow = '';
+            }
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeQrModal();
+        });
     </script>
+
+    <!-- Official Wellful Home QR Modal (Scan or Download Print-Ready PNG) -->
+    <div id="siteQrModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-stone-950/80 backdrop-blur-md" onclick="if (event.target.id === 'siteQrModal') closeQrModal();" role="dialog" aria-modal="true">
+        <div class="w-full max-w-sm bg-white rounded-3xl shadow-2xl border-2 border-emerald-400 overflow-hidden">
+            <div class="px-5 py-4 bg-gradient-to-r from-emerald-800 via-teal-800 to-emerald-900 text-white flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="qr-code" class="w-4 h-4 text-emerald-300"></i>
+                    <div>
+                        <h3 class="text-sm font-black leading-tight">Wellful Home Official QR</h3>
+                        <p class="text-[10px] text-emerald-200 font-semibold">Scan to open wellfulhome.com</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeQrModal()" class="p-1.5 rounded-xl bg-emerald-900/80 hover:bg-emerald-900 text-emerald-200 hover:text-white transition" aria-label="Close QR Modal">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div class="p-6 text-center space-y-4">
+                <div class="mx-auto w-56 h-56 p-3 rounded-2xl bg-white border-2 border-emerald-200 shadow-inner flex items-center justify-center">
+                    <img src="{% url 'catalog:site_qr_code' %}" alt="Scan to visit https://wellfulhome.com/" class="w-full h-full object-contain" loading="lazy">
+                </div>
+                <div class="space-y-1">
+                    <p class="text-xs font-black text-emerald-950 tracking-wide">https://wellfulhome.com/</p>
+                    <p class="text-[11px] text-stone-500">High-contrast print-ready QR for cartons, flyers &amp; business cards.</p>
+                </div>
+                <div class="flex items-center gap-2.5 pt-1">
+                    <a href="{% url 'catalog:site_qr_code' %}?download=1" class="flex-1 inline-flex items-center justify-center gap-1.5 py-3 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white font-black text-xs shadow-sm transition">
+                        <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                        <span>Download PNG</span>
+                    </a>
+                    <button type="button" onclick="closeQrModal()" class="py-3 px-4 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 font-bold text-xs transition">
+                        Close
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
 </body>
 </html>
