@@ -110,12 +110,21 @@
                             </div>
 
                             <!-- SKU Number -->
-                            <div class="space-y-1.5 sm:col-span-2">
+                            <div class="space-y-1.5">
                                 <label for="{{ form.sku.id_for_label }}" class="text-xs font-bold text-stone-300 block">
                                     Stock Keeping Unit (SKU) <span class="text-emerald-400">*</span>
                                 </label>
                                 {{ form.sku }}
-                                <p class="text-[10px] text-stone-500 mt-1">Unique store identifier code (e.g., WF-DEV-001, WF-FIT-004).</p>
+                                <p class="text-[10px] text-stone-500 mt-1">Unique store code (e.g., WF-DEV-001).</p>
+                            </div>
+
+                            <!-- Code 128 / Manufacturer Barcode -->
+                            <div class="space-y-1.5">
+                                <label for="{{ form.barcode.id_for_label }}" class="text-xs font-bold text-stone-300 block">
+                                    Product Barcode (Code 128 / EAN / UPC)
+                                </label>
+                                {{ form.barcode }}
+                                <p class="text-[10px] text-stone-500 mt-1">Leave blank to auto-generate a scannable Wellful barcode.</p>
                             </div>
                         </div>
                     </div>
@@ -296,6 +305,41 @@
                         </div>
                         {% endif %}
                     </div>
+
+                    {% if is_edit and product %}
+                    <!-- Live Hybrid Barcode & Product QR Label Card -->
+                    <div class="bg-stone-900/90 border border-emerald-500/30 rounded-3xl p-6 shadow-xl space-y-4">
+                        <div class="flex items-center justify-between pb-2 border-b border-stone-800">
+                            <h3 class="text-sm font-black uppercase tracking-wider text-white flex items-center gap-2">
+                                <i data-lucide="scan-barcode" class="w-4 h-4 text-emerald-400"></i>
+                                <span>Hybrid Product Label</span>
+                            </h3>
+                            <span class="text-[10px] font-mono text-emerald-300">{{ product.barcode }}</span>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div class="bg-white rounded-2xl p-2.5 flex flex-col items-center justify-center">
+                                <img src="{% url 'catalog:admin_product_barcode_png' product_id=product.id %}" alt="Code 128 Barcode" class="max-h-16 w-auto object-contain">
+                                <span class="text-[9px] font-bold text-stone-500 uppercase mt-1">1D Code 128</span>
+                            </div>
+                            <div class="bg-white rounded-2xl p-2.5 flex flex-col items-center justify-center">
+                                <img src="{% url 'catalog:product_qr_code' slug=product.slug %}" alt="Product QR Code" class="h-16 w-16 object-contain">
+                                <span class="text-[9px] font-bold text-stone-500 uppercase mt-1">Phone QR</span>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-col gap-2">
+                            <a href="{% url 'catalog:admin_bulk_labels_pdf' %}?product_id={{ product.id }}&copies=1" target="_blank" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs flex items-center justify-center gap-2 transition">
+                                <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+                                <span>Print Hybrid Label (PDF)</span>
+                            </a>
+                            <a href="{% url 'catalog:admin_product_barcode_png' product_id=product.id %}?download=1" class="w-full py-2 px-4 rounded-xl bg-stone-950 hover:bg-stone-800 border border-stone-700 text-stone-300 font-bold text-[11px] flex items-center justify-center gap-1.5 transition">
+                                <i data-lucide="download" class="w-3.5 h-3.5 text-emerald-400"></i>
+                                <span>Download Barcode PNG</span>
+                            </a>
+                        </div>
+                    </div>
+                    {% endif %}
 
                     <!-- Visibility & Storefront Controls -->
                     <div class="bg-stone-900/90 border border-stone-800 rounded-3xl p-6 shadow-xl space-y-4">

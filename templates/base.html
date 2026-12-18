@@ -3,7 +3,7 @@
 <html lang="en" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}wellfulhome | Safe, Comfortable & Healthy Living{% endblock %}</title>
 
     <!-- Browser Tab Favicon -->
@@ -90,80 +90,87 @@
             </div>
             <div class="flex items-center justify-center gap-3 sm:gap-6">
                 <span class="hidden md:inline text-emerald-200/90 font-medium">Factory-Tested Stock &amp; Direct Assistance</span>
-                <a href="tel:+233268229696" class="text-white hover:text-emerald-200 font-black flex items-center gap-1.5 transition whitespace-nowrap">
-                    <i data-lucide="phone-call" class="w-3 h-3 text-emerald-300 shrink-0"></i>
-                    <span>Help Hotline: +233 (0) 26 822 9696</span>
+                <a
+                    href="https://wa.me/233279355385?text=Hello%20Wellful%20Home%20(%40wellfulhome)%2C%20I%20have%20a%20wholesale%20inquiry."
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="text-white hover:text-emerald-200 font-black flex items-center gap-1.5 transition whitespace-nowrap"
+                    title="Chat with @wellfulhome on WhatsApp"
+                >
+                    <i data-lucide="message-circle" class="w-3.5 h-3.5 text-emerald-300 shrink-0"></i>
+                    <span>WhatsApp (@wellfulhome): +233 27 935 5385</span>
                 </a>
             </div>
         </div>
     </div>
 
-    <!-- Main Navigation Header (Mid-Tone Emerald & Sage Gradient - Richer, Crisp Contrast) -->
+    <!-- Main Navigation Header (Mid-Tone Emerald & Sage Gradient - Single-Row Responsive Alignment) -->
     <header class="sticky top-0 z-50 bg-gradient-to-r from-emerald-700 via-teal-700 to-emerald-800 text-white border-b border-emerald-600/70 shadow-lg">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-24 flex items-center justify-between">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-3 xl:gap-6">
             
             <!-- Brand Logo & Replicated Typography -->
-            <a href="{% url 'home' %}" class="flex items-center space-x-3 sm:space-x-4 group">
-                <!-- White Plaque with Enlarged Logo Graphic -->
-                <div class="bg-white rounded-2xl px-3.5 py-2 sm:px-5 sm:py-2.5 shadow-md flex items-center justify-center overflow-hidden border border-emerald-400/30 group-hover:border-white transition">
+            <a href="{% url 'home' %}" class="flex items-center gap-2.5 sm:gap-3 group shrink-0">
+                <!-- White Plaque with Cleanly Proportioned Logo Graphic -->
+                <div class="bg-white rounded-xl px-2.5 py-1.5 sm:px-3.5 sm:py-2 shadow-md flex items-center justify-center overflow-hidden border border-emerald-400/30 group-hover:border-white transition shrink-0">
                     <img 
                         src="{% static 'images/Wellful_logo.jpg' %}" 
                         alt="wellfulhome logo" 
-                        class="h-10 sm:h-13 md:h-14 w-auto max-w-[140px] sm:max-w-[220px] object-contain scale-110 transform transition-transform duration-300 group-hover:scale-115"
+                        class="h-8 sm:h-10 xl:h-11 w-auto max-w-[100px] sm:max-w-[130px] object-contain transform transition-transform duration-300 group-hover:scale-105"
                     >
                 </div>
                 <!-- Brand Typography: Solid Black 'wellful' + Hollow 'home' + Bold High-Visibility 'PEACE OF MIND' -->
-                <div class="flex flex-col justify-center">
-                    <span class="text-2xl sm:text-3xl md:text-4xl font-black tracking-tight leading-none lowercase">
-                        <span class="text-black font-black">wellful</span><span class="italic font-normal text-transparent ml-1" style="-webkit-text-stroke: 1.5px #ffffff;">home</span>
+                <div class="flex flex-col justify-center whitespace-nowrap">
+                    <span class="text-xl sm:text-2xl xl:text-3xl font-black tracking-tight leading-none lowercase">
+                        <span class="text-black font-black">wellful</span><span class="italic font-normal text-transparent ml-1" style="-webkit-text-stroke: 1.4px #ffffff;">home</span>
                     </span>
-                    <span class="text-[10px] sm:text-xs tracking-wider uppercase font-black text-emerald-300 block mt-1 drop-shadow-sm">PEACE OF MIND</span>
+                    <span class="text-[9px] sm:text-[10px] tracking-wider uppercase font-black text-emerald-300 block mt-0.5 drop-shadow-sm">PEACE OF MIND</span>
                 </div>
-            </a> 
-            <!-- Navigation Links -->
-            <nav class="hidden md:flex items-center space-x-2 text-sm font-bold">
+            </a>
+
+            <!-- Navigation Links (Desktop lg+) -->
+            <nav class="hidden lg:flex items-center gap-1 xl:gap-1.5 text-xs xl:text-sm font-bold shrink-0">
                 <a 
                     href="{% url 'home' %}" 
-                    class="group relative px-4 py-2 rounded-xl transition-all duration-300 {% if request.path == '/' %}bg-emerald-950/40 text-white border border-emerald-300/40 shadow-xs{% else %}text-emerald-100 hover:bg-emerald-600/50 hover:text-white{% endif %}"
+                    class="whitespace-nowrap px-3 py-2 rounded-xl transition-all duration-200 {% if request.path == '/' %}bg-emerald-950/40 text-white border border-emerald-300/40 shadow-xs{% else %}text-emerald-100 hover:bg-emerald-600/50 hover:text-white{% endif %}"
                 >
-                    <span>Home</span>
+                    Home
                 </a>
 
                 <a 
                     href="{% if user.is_staff or user.is_superuser %}{% url 'accounts:admin_dashboard' %}{% else %}{% url 'accounts:admin_login' %}{% endif %}" 
-                    class="group relative px-4 py-2 rounded-xl transition-all duration-300 {% if '/portal/' in request.path %}bg-emerald-950/40 text-white border border-emerald-300/40 shadow-xs{% else %}text-emerald-100 hover:bg-emerald-600/50 hover:text-white{% endif %}"
+                    class="whitespace-nowrap inline-flex items-center gap-1.5 px-3 py-2 rounded-xl transition-all duration-200 {% if '/portal/' in request.path %}bg-emerald-950/40 text-white border border-emerald-300/40 shadow-xs{% else %}text-emerald-100 hover:bg-emerald-600/50 hover:text-white{% endif %}"
                 >
-                    <span class="flex items-center gap-1.5">
-                        <i data-lucide="shield-check" class="w-4 h-4 text-emerald-300"></i>
-                        <span>Admin</span>
-                    </span>
+                    <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-300 shrink-0"></i>
+                    <span>Admin</span>
                 </a>
+
                 <a 
-                    href="/#about" 
-                    class="group relative px-4 py-2 rounded-xl text-emerald-100 hover:bg-emerald-600/50 hover:text-white transition"
+                    href="/#pillars" 
+                    class="whitespace-nowrap px-3 py-2 rounded-xl text-emerald-100 hover:bg-emerald-600/50 hover:text-white transition"
                 >
-                    <span>About Us</span>
+                    Departments
                 </a>
+
                 <a 
                     href="/#contact" 
-                    class="group relative px-4 py-2 rounded-xl text-emerald-100 hover:bg-emerald-600/50 hover:text-white transition"
+                    class="whitespace-nowrap px-3 py-2 rounded-xl text-emerald-100 hover:bg-emerald-600/50 hover:text-white transition"
                 >
-                    <span>Contact</span>
+                    Contact
                 </a>
             </nav>
 
-            <!-- User Actions -->
-            <div class="flex items-center space-x-3 sm:space-x-4">
+            <!-- User Actions (Strictly Single-Line, Zero Wrapping) -->
+            <div class="flex items-center gap-2 shrink-0">
                 {% if user.is_authenticated %}
-                    <div class="flex items-center space-x-3">
+                    <div class="flex items-center gap-1.5 shrink-0">
                         <!-- Clickable Dashboard Identity Badge -->
                         <a 
                             href="{% if user.is_staff or user.is_superuser %}{% url 'accounts:admin_dashboard' %}{% else %}{% url 'accounts:customer_dashboard' %}{% endif %}" 
-                            class="group flex items-center gap-2.5 px-3 py-1.5 rounded-xl bg-emerald-900/60 hover:bg-emerald-900/90 border border-emerald-400/50 text-right transition shadow-xs"
-                            title="Open Dashboard"
+                            class="group inline-flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-emerald-900/60 hover:bg-emerald-900/90 border border-emerald-400/50 text-right transition shadow-xs whitespace-nowrap shrink-0"
+                            title="Open Dashboard ({{ user.username }})"
                         >
-                            <div class="text-right hidden sm:block">
-                                <span class="text-[10px] font-black uppercase tracking-wider text-emerald-300 block">
+                            <div class="text-right hidden 2xl:block">
+                                <span class="text-[9px] font-black uppercase tracking-wider text-emerald-300 block leading-none">
                                     {% if user.is_superuser %}
                                         Supreme Admin
                                     {% elif user.is_staff %}
@@ -179,37 +186,42 @@
                             </div>
                         </a>
 
-                        <a href="{% url 'accounts:logout' %}" class="text-xs text-emerald-200 hover:text-red-300 px-2 py-1 font-semibold transition" title="Log Out">
+                        <a href="{% url 'accounts:logout' %}" class="p-2 rounded-xl text-emerald-200 hover:text-red-300 hover:bg-emerald-900/50 transition shrink-0" title="Log Out">
                             <i data-lucide="log-out" class="w-4 h-4"></i>
                         </a>
                     </div>
                 {% endif %}
 
-                <button type="button" onclick="openQrModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-900/60 border border-emerald-400/50 hover:bg-emerald-900 text-emerald-100 text-xs font-black shadow-xs transition" title="Scan or Download Wellful Home QR Code">
-                    <i data-lucide="qr-code" class="w-3.5 h-3.5 text-emerald-300"></i>
-                    <span class="hidden lg:inline">Site QR</span>
-                </button>
-
-                <button id="navInstallBtn" type="button" onclick="triggerAndroidInstall()" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-900/60 border border-emerald-400/50 hover:bg-emerald-900 text-emerald-100 text-xs font-black shadow-xs transition">
-                    <i data-lucide="download" class="w-3.5 h-3.5 text-emerald-300"></i>
-                    <span>Install App</span>
-                </button>
-
-                <a href="{% url 'catalog:product_list' %}" class="hidden sm:inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-white hover:bg-emerald-50 text-emerald-900 font-black text-sm shadow-md transition transform hover:-translate-y-0.5">
-                    <span>Explore Catalog</span>
-                    <i data-lucide="arrow-right" class="w-4 h-4 text-emerald-700"></i>
+                <a href="{% url 'catalog:barcode_scanner' %}" class="inline-flex items-center gap-1.5 px-2.5 xl:px-3 py-2 rounded-xl bg-emerald-900/60 border border-emerald-400/50 hover:bg-emerald-900 text-emerald-100 text-xs font-black shadow-xs transition whitespace-nowrap shrink-0" title="Scan Product Barcode to Check Price">
+                    <i data-lucide="scan-barcode" class="w-4 h-4 text-emerald-300 shrink-0"></i>
+                    <span class="hidden sm:inline">Scan Price</span>
                 </a>
 
-                <!-- Mobile Hamburger Toggle Button -->
-                <button id="mobileMenuBtn" type="button" onclick="toggleMobileMenu()" class="md:hidden p-2 rounded-xl bg-emerald-800/80 border border-emerald-500/60 text-white hover:bg-emerald-700 transition" aria-label="Toggle Navigation Menu">
+                <button type="button" onclick="openQrModal()" class="inline-flex items-center gap-1.5 px-2.5 xl:px-3 py-2 rounded-xl bg-emerald-900/60 border border-emerald-400/50 hover:bg-emerald-900 text-emerald-100 text-xs font-black shadow-xs transition whitespace-nowrap shrink-0" title="Scan or Download Wellful Home QR Code">
+                    <i data-lucide="qr-code" class="w-4 h-4 text-emerald-300 shrink-0"></i>
+                    <span class="hidden xl:inline">Site QR</span>
+                </button>
+
+                <button id="navInstallBtn" type="button" onclick="triggerAndroidInstall()" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 xl:px-3 py-2 rounded-xl bg-emerald-900/60 border border-emerald-400/50 hover:bg-emerald-900 text-emerald-100 text-xs font-black shadow-xs transition whitespace-nowrap shrink-0" title="Install Wellful Home App">
+                    <i data-lucide="download" class="w-4 h-4 text-emerald-300 shrink-0"></i>
+                    <span class="hidden xl:inline">Install App</span>
+                </button>
+
+                <a href="{% url 'catalog:product_list' %}" class="hidden sm:inline-flex items-center justify-center gap-1.5 px-3.5 xl:px-4 py-2 rounded-xl bg-white hover:bg-emerald-50 text-emerald-900 font-black text-xs xl:text-sm shadow-md transition transform hover:-translate-y-0.5 whitespace-nowrap shrink-0">
+                    <span>Explore Catalog</span>
+                    <i data-lucide="arrow-right" class="w-4 h-4 text-emerald-700 shrink-0"></i>
+                </a>
+
+                <!-- Mobile / Tablet Hamburger Toggle Button -->
+                <button id="mobileMenuBtn" type="button" onclick="toggleMobileMenu()" class="lg:hidden p-2 rounded-xl bg-emerald-800/80 border border-emerald-500/60 text-white hover:bg-emerald-700 transition shrink-0" aria-label="Toggle Navigation Menu">
                     <i id="menuIconClosed" data-lucide="menu" class="w-6 h-6"></i>
                     <i id="menuIconOpen" data-lucide="x" class="w-6 h-6 hidden"></i>
                 </button>
             </div>
-        </div> 
+        </div>
 
-        <!-- Mobile Drawer Navigation Menu (Mid-Green Shade) -->
-        <div id="mobileMenu" class="hidden md:hidden bg-emerald-800/98 border-t border-emerald-600 px-5 py-6 space-y-4 shadow-xl backdrop-blur-xl">
+        <!-- Mobile & Tablet Drawer Navigation Menu (Mid-Green Shade) -->
+        <div id="mobileMenu" class="hidden lg:hidden bg-emerald-800/98 border-t border-emerald-600 px-5 py-6 space-y-4 shadow-xl backdrop-blur-xl">
             <nav class="flex flex-col space-y-2 text-sm font-bold">
                 <a href="{% url 'home' %}" class="px-4 py-2.5 rounded-xl text-white hover:bg-emerald-700/80 transition">
                     Home
@@ -218,12 +230,16 @@
                     <span>Explore Catalog</span>
                     <i data-lucide="arrow-right" class="w-4 h-4"></i>
                 </a>
+                <a href="{% url 'catalog:barcode_scanner' %}" class="px-4 py-2.5 rounded-xl bg-emerald-900 border border-emerald-500/60 text-emerald-100 font-black flex items-center gap-2 shadow-xs">
+                    <i data-lucide="scan-barcode" class="w-4 h-4 text-emerald-300"></i>
+                    <span>Scan Barcode / Check Price</span>
+                </a>
                 <a href="{% if user.is_staff or user.is_superuser %}{% url 'accounts:admin_dashboard' %}{% else %}{% url 'accounts:admin_login' %}{% endif %}" class="px-4 py-2.5 rounded-xl text-emerald-100 hover:bg-emerald-700/80 flex items-center gap-2 transition">
                     <i data-lucide="shield-check" class="w-4 h-4 text-emerald-300"></i>
                     <span>Admin Portal</span>
                 </a>
-                <a href="/#about" onclick="toggleMobileMenu()" class="px-4 py-2.5 rounded-xl text-emerald-100 hover:bg-emerald-700/80 transition">
-                    About Us
+                <a href="/#pillars" onclick="toggleMobileMenu()" class="px-4 py-2.5 rounded-xl text-emerald-100 hover:bg-emerald-700/80 transition">
+                    Departments
                 </a>
                 <a href="/#contact" onclick="toggleMobileMenu()" class="px-4 py-2.5 rounded-xl text-emerald-100 hover:bg-emerald-700/80 transition">
                     Contact &amp; Orders
@@ -235,9 +251,18 @@
                     <i data-lucide="download" class="w-4 h-4 text-emerald-300"></i>
                     <span>Install Wellful Home App</span>
                 </button>
-                <a href="tel:+233268229696" class="w-full py-2.5 px-4 rounded-xl bg-emerald-950 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-xs">
-                    <i data-lucide="phone-call" class="w-4 h-4 text-emerald-400"></i>
-                    <span>Hotline: +233 (0) 26 822 9696</span>
+                <a
+                    href="https://wa.me/233279355385?text=Hello%20Wellful%20Home%20(%40wellfulhome)%2C%20I%20have%20a%20wholesale%20inquiry."
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="w-full py-2.5 px-4 rounded-xl bg-emerald-950 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-xs"
+                >
+                    <i data-lucide="message-circle" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+                    <span>WhatsApp @wellfulhome: +233 27 935 5385</span>
+                </a>
+                <a href="tel:+233279355385" class="w-full py-2 px-4 rounded-xl bg-emerald-900/70 border border-emerald-700 text-emerald-100 font-bold text-xs flex items-center justify-center gap-2 shadow-xs">
+                    <i data-lucide="phone-call" class="w-3.5 h-3.5 text-emerald-300 shrink-0"></i>
+                    <span>Call Direct: +233 27 935 5385</span>
                 </a>
             </div>
         </div>
@@ -289,8 +314,23 @@
                 <h4 class="text-xs uppercase font-bold text-stone-200 tracking-wider mb-4">Support &amp; Orders</h4>
                 <ul class="space-y-2 text-sm">
                     <li><button type="button" onclick="openQrModal()" class="hover:text-emerald-400 transition inline-flex items-center gap-1.5"><i data-lucide="qr-code" class="w-3.5 h-3.5 text-emerald-400"></i><span>Scan / Download Site QR Code</span></button></li>
-                    <li><a href="https://wa.me/233268229696" class="hover:text-emerald-400 transition">Chat on WhatsApp</a></li>
-                    <li><a href="tel:+233268229696" class="hover:text-emerald-400 transition">Help Hotline: +233 (0) 26 822 9696</a></li>
+                    <li>
+                        <a
+                            href="https://wa.me/233279355385?text=Hello%20Wellful%20Home%20(%40wellfulhome)%2C%20I%20have%20a%20wholesale%20inquiry."
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="hover:text-emerald-400 transition inline-flex items-center gap-1.5"
+                        >
+                            <i data-lucide="message-circle" class="w-3.5 h-3.5 text-emerald-400"></i>
+                            <span>WhatsApp @wellfulhome (+233 27 935 5385)</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="tel:+233279355385" class="hover:text-emerald-400 transition inline-flex items-center gap-1.5">
+                            <i data-lucide="phone-call" class="w-3.5 h-3.5 text-emerald-400"></i>
+                            <span>Call Direct: +233 27 935 5385</span>
+                        </a>
+                    </li>
                 </ul>
             </div>
         </div>
@@ -302,47 +342,36 @@
         </div>
     </footer>
 
-    <!-- Back to Top Floating Button -->
+    <!-- Back to Top Floating Button (Bottom-Right, Always Unobstructed) -->
     <button 
         id="backToTopBtn" 
-        class="fixed bottom-6 right-6 z-50 p-3 rounded-2xl bg-brand-900/90 hover:bg-brand-900 text-white shadow-xl border border-emerald-500/30 backdrop-blur-md opacity-0 pointer-events-none transition-all duration-300 transform translate-y-3 hover:-translate-y-1 focus:outline-none"
+        class="fixed bottom-4 right-3 sm:bottom-6 sm:right-6 z-50 p-3 rounded-2xl bg-brand-900/90 hover:bg-brand-900 text-white shadow-xl border border-emerald-500/30 backdrop-blur-md opacity-0 pointer-events-none transition-all duration-300 transform translate-y-3 hover:-translate-y-1 focus:outline-none"
         aria-label="Back to top"
     >
         <i data-lucide="arrow-up" class="w-5 h-5 text-emerald-400"></i>
     </button>
 
-    <!-- PWA Install Banner (Android 1-Tap & iOS Safari Guide) -->
-    <div id="pwaInstallBanner" class="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:w-96 z-50 hidden bg-brand-950/95 border border-emerald-500/40 text-white p-4 rounded-3xl shadow-2xl backdrop-blur-xl">
-        <div class="flex items-start justify-between gap-3">
-            <div class="flex items-center gap-3">
-                <div class="w-12 h-12 rounded-2xl bg-white p-1.5 shadow-md border border-emerald-400/30 flex items-center justify-center shrink-0">
-                    <img src="{% static 'images/Wellful_logo.jpg' %}" alt="Wellful Home App Icon" class="w-full h-full object-contain">
-                </div>
-                <div>
-                    <h4 class="text-xs font-black text-white">Install Wellful Home</h4>
-                    <p class="text-[10px] text-stone-300">Fast 1-tap wholesale catalog &amp; bulk inquiries.</p>
-                </div>
-            </div>
-            <button type="button" onclick="dismissInstallBanner()" class="text-stone-400 hover:text-white p-1">
-                <i data-lucide="x" class="w-4 h-4"></i>
-            </button>
+    <!-- Floating Direct WhatsApp Button (Bottom-Left — Clear of Back-to-Top on Phones & Desktop) -->
+    <a
+        id="floatingWhatsappBtn"
+        href="https://wa.me/233279355385?text=Hello%20Wellful%20Home%20(%40wellfulhome)%2C%20I%20have%20a%20wholesale%20inquiry."
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Chat with Wellful Home (@wellfulhome) on WhatsApp at +233 27 935 5385"
+        class="group fixed bottom-4 left-3 sm:bottom-6 sm:left-6 z-40 inline-flex items-center gap-2.5 sm:gap-3 pl-2 pr-3.5 sm:pl-2.5 sm:pr-4 py-2 sm:py-2.5 max-w-[calc(100vw-5.5rem)] rounded-full bg-brand-950/95 hover:bg-emerald-900 text-white border border-emerald-400/50 hover:border-emerald-300 shadow-2xl backdrop-blur-xl transition-all duration-200 transform hover:-translate-y-0.5"
+    >
+        <span class="relative flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#25D366] text-white shadow-md shrink-0">
+            <svg class="w-5 h-5" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">
+                <path d="M16.004 2.667C8.64 2.667 2.667 8.64 2.667 16.004c0 2.352.616 4.647 1.787 6.667L2.667 29.333l6.844-1.752a13.28 13.28 0 0 0 6.493 1.689h.006c7.36 0 13.323-5.973 13.323-13.333 0-3.563-1.387-6.912-3.904-9.43a13.25 13.25 0 0 0-9.425-3.84zm0 24.353h-.005a11.06 11.06 0 0 1-5.637-1.544l-.405-.24-4.061 1.04 1.084-3.957-.264-.419a11.03 11.03 0 0 1-1.696-5.896c0-6.112 4.976-11.088 11.093-11.088 2.96 0 5.744 1.155 7.835 3.248a11.01 11.01 0 0 1 3.248 7.84c-.005 6.112-4.981 11.016-11.192 11.016zm6.08-8.299c-.333-.168-1.973-.973-2.277-1.085-.307-.112-.531-.168-.755.168-.224.333-.864 1.085-1.059 1.309-.195.224-.389.251-.723.083-.333-.168-1.408-.52-2.683-1.656-.992-.885-1.661-1.979-1.856-2.312-.195-.333-.021-.515.147-.68.149-.149.333-.389.501-.584.168-.195.224-.333.333-.557.112-.224.056-.419-.027-.584-.083-.168-.755-1.816-1.032-2.488-.272-.653-.549-.565-.755-.576-.195-.011-.419-.011-.643-.011s-.584.083-.891.419c-.307.333-1.168 1.141-1.168 2.784s1.197 3.229 1.363 3.453c.168.224 2.355 3.597 5.707 5.043.797.344 1.419.549 1.904.704.8.253 1.528.219 2.104.133.643-.096 1.973-.805 2.251-1.584.277-.779.277-1.448.195-1.584-.083-.139-.307-.224-.64-.389z"/>
+            </svg>
+            <span class="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-300 border-2 border-brand-950 animate-pulse"></span>
+        </span>
+        <div class="leading-tight min-w-0">
+            <span class="block text-xs font-black text-white tracking-tight truncate">WhatsApp <span class="text-emerald-300">@wellfulhome</span></span>
+            <span class="hidden sm:block text-[11px] font-bold text-emerald-200/90 tracking-wide">+233 27 935 5385</span>
+            <span class="block sm:hidden text-[10px] font-bold text-emerald-200/90">+233 27 935 5385</span>
         </div>
-
-        <!-- Android 1-Tap Install Button -->
-        <button id="btnAndroidInstall" type="button" onclick="triggerAndroidInstall()" class="mt-3 w-full hidden py-3 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-brand-950 font-black text-xs shadow-md transition items-center justify-center gap-2">
-            <i data-lucide="download" class="w-4 h-4"></i>
-            <span>Add to Home Screen</span>
-        </button>
-
-        <!-- Dynamic Browser-Specific Guidance Box -->
-        <div id="browserInstallHint" class="mt-3 hidden text-[11px] text-stone-300 bg-stone-900 border border-stone-800 p-3 rounded-2xl space-y-1">
-            <div class="flex items-center gap-1.5 font-bold text-emerald-400 text-[10px] uppercase">
-                <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
-                <span id="installHintTitle">Install App</span>
-            </div>
-            <p id="installHintBody" class="leading-relaxed"></p>
-        </div>
-    </div>
+    </a>
 
     <script>
         lucide.createIcons();
@@ -356,12 +385,7 @@
             });
         }
 
-        // 2. Universal Cross-Browser Install Controller
-        const installBanner = document.getElementById('pwaInstallBanner');
-        const btnAndroidInstall = document.getElementById('btnAndroidInstall');
-        const browserInstallHint = document.getElementById('browserInstallHint');
-        const installHintTitle = document.getElementById('installHintTitle');
-        const installHintBody = document.getElementById('installHintBody');
+        // 2. Clean Navbar PWA Install Controller (No Floating Install Popup)
         const navInstallBtn = document.getElementById('navInstallBtn');
 
         const isIos = () => /iphone|ipad|ipod/.test(window.navigator.userAgent.toLowerCase());
@@ -369,25 +393,10 @@
             (('standalone' in window.navigator) && window.navigator.standalone) ||
             window.matchMedia('(display-mode: standalone)').matches;
 
-        function showNativeInstallReady() {
-            if (installBanner && btnAndroidInstall) {
-                installBanner.classList.remove('hidden');
-                btnAndroidInstall.classList.remove('hidden');
-                btnAndroidInstall.classList.add('inline-flex');
-                if (browserInstallHint) browserInstallHint.classList.add('hidden');
-            }
-        }
-
-        if (window.__deferredInstallPrompt) {
-            showNativeInstallReady();
-        }
-        document.addEventListener('wellful:install-ready', showNativeInstallReady);
-
         window.addEventListener('appinstalled', () => {
             window.__deferredInstallPrompt = null;
-            if (installBanner) installBanner.classList.add('hidden');
             if (navInstallBtn) {
-                navInstallBtn.innerHTML = '<i data-lucide="check-circle" class="w-3.5 h-3.5 text-emerald-300"></i><span>Installed</span>';
+                navInstallBtn.innerHTML = '<i data-lucide="check-circle" class="w-4 h-4 text-emerald-300 shrink-0"></i><span class="hidden xl:inline">Installed</span>';
                 if (window.lucide) lucide.createIcons();
             }
         });
@@ -397,10 +406,7 @@
             if (window.__deferredInstallPrompt) {
                 const promptEvent = window.__deferredInstallPrompt;
                 promptEvent.prompt();
-                promptEvent.userChoice.then((choiceResult) => {
-                    if (choiceResult.outcome === 'accepted' && installBanner) {
-                        installBanner.classList.add('hidden');
-                    }
+                promptEvent.userChoice.then(() => {
                     window.__deferredInstallPrompt = null;
                 });
                 return;
@@ -412,40 +418,13 @@
                 return;
             }
 
-            // Clean in-app card fallback for Safari / Firefox / already-installed state
-            if (installBanner && browserInstallHint && installHintTitle && installHintBody) {
-                installBanner.classList.remove('hidden');
-                browserInstallHint.classList.remove('hidden');
-                if (btnAndroidInstall) btnAndroidInstall.classList.add('hidden');
-
-                if (isIos()) {
-                    installHintTitle.textContent = 'Install on iPhone / iPad';
-                    installHintBody.innerHTML = 'Tap the <strong class="text-white">Share</strong> button at the bottom of Safari, then select <strong class="text-white">"Add to Home Screen"</strong>.';
-                } else if (isInStandaloneMode()) {
-                    installHintTitle.textContent = 'Already Installed';
-                    installHintBody.textContent = 'Wellful Home is already running as an installed app on your device.';
-                } else {
-                    installHintTitle.textContent = 'Install from Browser Menu';
-                    installHintBody.innerHTML = 'Click the <strong class="text-white">Install icon</strong> in your browser address bar, or open <strong class="text-white">Menu (⋮ / ☰) → "Install Wellful Home"</strong>.';
-                }
-            }
-        }
-
-        if (isIos() && !isInStandaloneMode() && !localStorage.getItem('ios_pwa_dismissed')) {
-            if (installBanner && browserInstallHint && installHintTitle && installHintBody) {
-                installBanner.classList.remove('hidden');
-                browserInstallHint.classList.remove('hidden');
-                installHintTitle.textContent = 'Install on iPhone / iPad';
-                installHintBody.innerHTML = 'Tap the <strong class="text-white">Share</strong> button at the bottom of Safari, then select <strong class="text-white">"Add to Home Screen"</strong>.';
-            }
-        }
-
-        function dismissInstallBanner() {
-            if (installBanner) {
-                installBanner.classList.add('hidden');
-                if (isIos()) {
-                    localStorage.setItem('ios_pwa_dismissed', 'true');
-                }
+            // Lightweight browser guidance when native prompt isn't exposed
+            if (isIos()) {
+                alert('To install Wellful Home on iPhone/iPad: tap the Share button in Safari, then choose "Add to Home Screen".');
+            } else if (isInStandaloneMode()) {
+                alert('Wellful Home is already installed on your device.');
+            } else {
+                alert('To install Wellful Home: click the Install icon in your browser address bar, or open the browser menu and select "Install Wellful Home".');
             }
         }
 

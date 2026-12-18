@@ -1,3 +1,4 @@
+import re
 from django import forms
 from .models import Product
 
@@ -25,6 +26,7 @@ class ProductCreateForm(forms.ModelForm):
             'category', 
             'name', 
             'sku',
+            'barcode',
             'image',
             'price_ghs', 
             'stock_quantity', 
@@ -44,6 +46,10 @@ class ProductCreateForm(forms.ModelForm):
             'sku': forms.TextInput(attrs={
                 'class': 'bg-stone-950 border border-stone-700 text-stone-200 rounded-xl px-4 py-2.5 text-xs w-full focus:ring-1 focus:ring-emerald-500 focus:outline-none',
                 'placeholder': 'e.g. WF-SAN-001'
+            }),
+            'barcode': forms.TextInput(attrs={
+                'class': 'bg-stone-950 border border-stone-700 text-stone-200 rounded-xl px-4 py-2.5 text-xs w-full focus:ring-1 focus:ring-emerald-500 focus:outline-none font-mono',
+                'placeholder': 'Leave blank to auto-generate (e.g. WF4829103847) or scan existing'
             }),
             'image': forms.FileInput(attrs={
                 'class': 'bg-stone-950 border border-stone-700 text-stone-300 rounded-xl px-4 py-2 text-xs w-full focus:ring-1 focus:ring-emerald-500 file:mr-4 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-600 file:text-white hover:file:bg-emerald-500'
@@ -78,6 +84,22 @@ class ProductCreateForm(forms.ModelForm):
             'class': 'bg-stone-950 border border-stone-700 text-stone-300 rounded-xl px-4 py-2 text-xs w-full focus:ring-1 focus:ring-emerald-500 file:mr-4 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-600 file:text-white hover:file:bg-emerald-500'
         })
     )
+
+    def clean_sku(self):
+        sku = (self.cleaned_data.get('sku') or '').strip().upper()
+        if not sku:
+            raise forms.ValidationError("SKU is required.")
+        return sku
+
+    def clean_barcode(self):
+        raw = (self.cleaned_data.get('barcode') or '').strip().upper()
+        if not raw:
+            return None
+        if not re.fullmatch(r'[A-Z0-9\-_.]{4,64}', raw):
+            raise forms.ValidationError(
+                "Barcode must be 4-64 characters using only letters, numbers, hyphens, dots, or underscores."
+            )
+        return raw
 
 
 class QuickWhatsAppOrderForm(forms.Form):

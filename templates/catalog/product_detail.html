@@ -117,7 +117,9 @@
                             <i data-lucide="{{ product.category.icon|default:'tag' }}" class="w-3 h-3"></i>
                             <span>{{ product.category.name }}</span>
                         </a>
-                        <span class="text-xs font-mono font-bold text-stone-400">SKU: {{ product.sku }}</span>
+                        <span class="text-xs font-mono font-bold text-stone-400">
+                            SKU: {{ product.sku }}{% if product.barcode %} &bull; CODE: {{ product.barcode }}{% endif %}
+                        </span>
                     </div>
 
                     <h1 class="text-3xl sm:text-4xl font-black text-brand-950 tracking-tight leading-tight mb-4">
@@ -244,10 +246,14 @@
                     </form>
 
                     {% if user.is_staff or user.is_superuser %}
-                    <div class="pt-3 border-t border-brand-900 flex items-center justify-center">
+                    <div class="pt-3 border-t border-brand-900 flex flex-wrap items-center justify-center gap-4">
                         <a href="{% url 'catalog:admin_product_edit' product_id=product.id %}" class="inline-flex items-center gap-1.5 text-xs text-amber-300 hover:text-amber-200 font-bold transition">
                             <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
-                            <span>Staff Portal Shortcut: Edit this product</span>
+                            <span>Edit Product</span>
+                        </a>
+                        <a href="{% url 'catalog:admin_bulk_labels_pdf' %}?product_id={{ product.id }}&copies=1" target="_blank" class="inline-flex items-center gap-1.5 text-xs text-emerald-300 hover:text-emerald-200 font-bold transition">
+                            <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+                            <span>Print Hybrid Label (PDF)</span>
                         </a>
                     </div>
                     {% endif %}

@@ -1,19 +1,34 @@
 from io import BytesIO
-from urllib.parse import quote
+import re
+from urllib.parse import quote, urlparse
+
+import barcode as pybarcode
+from barcode.writer import ImageWriter
 import qrcode
 from qrcode.constants import ERROR_CORRECT_H
+from reportlab.graphics import renderPDF
+from reportlab.graphics.barcode import code128, qr as rl_qr
+from reportlab.graphics.shapes import Drawing
+from reportlab.lib import colors
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.units import mm
+from reportlab.pdfgen import canvas
+
 from django.core.cache import cache
-from django.http import HttpResponse
+from django.http import HttpResponse, JsonResponse
 from django.shortcuts import render, get_object_or_404, redirect
+from django.urls import reverse
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.views.decorators.http import require_GET, require_POST
 from django.contrib import messages
-from django.db.models import ProtectedError, Case, When, Value, IntegerField
+from django.db.models import ProtectedError, Case, When, Value, IntegerField, Q
 from django.db.models.functions import Lower
 from .models import Category, Product, ProductImage, Order, OrderItem
 from .forms import ProductCreateForm, QuickWhatsAppOrderForm
 
 CANONICAL_SITE_URL = "https://wellfulhome.com/"
+ALLOWED_QR_HOSTS = {"wellfulhome.com", "www.wellfulhome.com", "localhost", "127.0.0.1"}
 
 
 def _get_client_ip(request):
@@ -179,10 +194,13 @@ def admin_pillar_status_update(request, category_id):
         messages.error(request, "Invalid pillar availability status selected.")
 
     next_url = request.POST.get('next') or request.META.get('HTTP_REFERER')
-    if next_url:
+    if next_url and url_has_allowed_host_and_scheme(
+        url=next_url,
+        allowed_hosts={request.get_host()},
+        require_https=request.is_secure(),
+    ):
         return redirect(next_url)
     return redirect('accounts:admin_dashboard')
-
 
 @login_required
 @user_passes_test(lambda u: u.is_staff or u.is_superuser)
@@ -323,3 +341,344 @@ def admin_product_delete(request, product_id):
             f"Cannot delete '{product_name}' because it is linked to completed customer orders. Deselect 'Active on Storefront' to hide it instead."
         )
     return redirect('accounts:admin_dashboard')
+
+
+# -----------------------------------------
+# Hybrid Barcode, Product QR, Live Shop Scanner & Bulk A4 PDF Labels
+# -----------------------------------------
+
+def _check_scan_rate_limit(request, bucket="scan", limit=60):
+    xff = request.META.get("HTTP_X_FORWARDED_FOR")
+    client_ip = xff.split(",")[0].strip() if xff else request.META.get("REMOTE_ADDR", "unknown")
+    rate_key = f"wf_rate:{bucket}:{client_ip}"
+    hits = cache.get(rate_key, 0)
+    if hits >= limit:
+        return False
+    cache.set(rate_key, hits + 1, timeout=60)
+    return True
+
+
+@require_GET
+def barcode_scanner_page(request):
+    """
+    Live Phone Camera (1D Code 128 / EAN / UPC + 2D QR) & USB Scanner Price Checker.
+    Automatically elevates display when viewed by authenticated Staff/Supreme Admin.
+    """
+    is_staff_user = request.user.is_authenticated and (request.user.is_staff or request.user.is_superuser)
+    return render(request, 'catalog/scanner.html', {
+        'is_staff_user': is_staff_user,
+    })
+
+
+@require_GET
+def api_barcode_lookup(request):
+    """
+    Hardened JSON lookup for scanned 1D barcodes, SKUs, or Wellful product QR URLs.
+    - Public users only see active, unlocked storefront products & public GHS price.
+    - Staff users also receive live warehouse stock & management links.
+    """
+    if not _check_scan_rate_limit(request, bucket="api_scan", limit=60):
+        return JsonResponse({'found': False, 'error': 'Too many scan requests. Please wait a moment.'}, status=429)
+
+    raw_code = (request.GET.get('code') or '').strip()
+    if not raw_code or len(raw_code) > 255:
+        return JsonResponse({'found': False, 'error': 'Invalid or empty barcode.'}, status=400)
+
+    is_staff_user = request.user.is_authenticated and (request.user.is_staff or request.user.is_superuser)
+    base_qs = Product.objects.select_related('category')
+    if not is_staff_user:
+        base_qs = base_qs.filter(is_active=True).exclude(
+            category__availability_status=Category.AvailabilityStatus.COMING_SOON
+        )
+
+    product = None
+
+    # 1. If a Wellful Home product QR URL was scanned, extract slug safely
+    if raw_code.startswith(('http://', 'https://')):
+        parsed = urlparse(raw_code)
+        host = (parsed.hostname or '').lower()
+        if host in ALLOWED_QR_HOSTS:
+            match = re.search(r'/catalog/product/([a-zA-Z0-9\-_]+)/?$', parsed.path)
+            if match:
+                product = base_qs.filter(slug=match.group(1)).first()
+    else:
+        # 2. Validate 1D barcode / SKU string against strict whitelist
+        cleaned = raw_code.upper()
+        if not re.fullmatch(r'[A-Z0-9\-_.]{2,64}', cleaned):
+            return JsonResponse({'found': False, 'error': 'Unrecognized barcode format.'}, status=400)
+        product = base_qs.filter(Q(barcode__iexact=cleaned) | Q(sku__iexact=cleaned)).first()
+
+    if not product:
+        return JsonResponse({'found': False, 'error': 'No matching product found in Wellful Home catalog.'}, status=404)
+
+    payload = {
+        'found': True,
+        'name': product.name,
+        'category': product.category.name,
+        'sku': product.sku,
+        'barcode': product.barcode or '',
+        'price_ghs': f"{product.price_ghs:,.2f}",
+        'in_stock': product.stock_quantity > 0,
+        'description': product.description[:180],
+        'image_url': product.image.url if product.image else '',
+        'product_url': reverse('catalog:product_detail', kwargs={'slug': product.slug}),
+        'is_staff_view': is_staff_user,
+    }
+
+    if is_staff_user:
+        payload['stock_quantity'] = product.stock_quantity
+        payload['is_active'] = product.is_active
+        payload['edit_url'] = reverse('catalog:admin_product_edit', kwargs={'product_id': product.id})
+        payload['label_pdf_url'] = f"{reverse('catalog:admin_bulk_labels_pdf')}?product_id={product.id}&copies=1"
+
+    response = JsonResponse(payload)
+    response['X-Content-Type-Options'] = 'nosniff'
+    response['Cache-Control'] = 'no-store'
+    return response
+
+
+@require_GET
+def product_qr_code(request, slug):
+    """
+    Canonical Product QR Code pointing strictly to https://wellfulhome.com/catalog/product/<slug>/.
+    """
+    if not _check_scan_rate_limit(request, bucket="prod_qr", limit=60):
+        return HttpResponse("Too many requests.", status=429)
+
+    product = get_object_or_404(Product.objects.select_related('category'), slug=slug)
+    is_staff_user = request.user.is_authenticated and (request.user.is_staff or request.user.is_superuser)
+    if (not product.is_active or product.category.is_locked) and not is_staff_user:
+        return HttpResponse("Product unavailable.", status=404)
+
+    cache_key = f"wf_prod_qr_png:{product.id}:{product.slug}"
+    png_bytes = cache.get(cache_key)
+    if png_bytes is None:
+        canonical_product_url = f"{CANONICAL_SITE_URL}catalog/product/{product.slug}/"
+        qr_obj = qrcode.QRCode(
+            version=None,
+            error_correction=ERROR_CORRECT_H,
+            box_size=12,
+            border=3,
+        )
+        qr_obj.add_data(canonical_product_url)
+        qr_obj.make(fit=True)
+        img = qr_obj.make_image(fill_color="#064e3b", back_color="#ffffff").convert("RGB")
+        buf = BytesIO()
+        img.save(buf, format="PNG", optimize=True)
+        png_bytes = buf.getvalue()
+        cache.set(cache_key, png_bytes, timeout=3600)
+
+    response = HttpResponse(png_bytes, content_type="image/png")
+    response["Cache-Control"] = "public, max-age=3600"
+    response["X-Content-Type-Options"] = "nosniff"
+    if request.GET.get("download") == "1":
+        response["Content-Disposition"] = f'attachment; filename="{product.slug}-qr.png"'
+    else:
+        response["Content-Disposition"] = f'inline; filename="{product.slug}-qr.png"'
+    return response
+
+
+@login_required
+@user_passes_test(lambda u: u.is_staff or u.is_superuser)
+@require_GET
+def admin_product_barcode_png(request, product_id):
+    """
+    Staff-only Code 128 PNG barcode image for dashboard preview or standalone printing.
+    """
+    product = get_object_or_404(Product, id=product_id)
+    if not product.barcode:
+        product.save()
+
+    code128_cls = pybarcode.get_barcode_class('code128')
+    bc = code128_cls(product.barcode, writer=ImageWriter())
+    buf = BytesIO()
+    bc.write(buf, options={
+        'module_width': 0.35,
+        'module_height': 14.0,
+        'quiet_zone': 4.0,
+        'font_size': 11,
+        'text_distance': 4.0,
+        'background': '#ffffff',
+        'foreground': '#000000',
+    })
+
+    response = HttpResponse(buf.getvalue(), content_type="image/png")
+    response["X-Content-Type-Options"] = "nosniff"
+    response["Cache-Control"] = "no-store"
+    if request.GET.get("download") == "1":
+        response["Content-Disposition"] = f'attachment; filename="{product.sku}-barcode.png"'
+    else:
+        response["Content-Disposition"] = f'inline; filename="{product.sku}-barcode.png"'
+    return response
+
+
+@login_required
+@user_passes_test(lambda u: u.is_staff or u.is_superuser)
+def admin_bulk_labels_pdf(request):
+    """
+    Staff-only A4 Hybrid Print-Sheet PDF Exporter (2 columns x 5 rows = 10 labels/page).
+    Each label combines:
+      - Wellful Home header & pillar tag
+      - Product name & bold GHS price
+      - Vector Code 128 barcode (for USB guns & /catalog/scan/ phone camera)
+      - Vector Product QR code (for any smartphone camera -> instant price & specs page)
+    """
+    try:
+        copies = int(request.POST.get('copies') or request.GET.get('copies') or 1)
+    except (ValueError, TypeError):
+        copies = 1
+    copies = max(1, min(copies, 20))
+
+    if request.method == 'POST':
+        export_all = request.POST.get('export_all') == '1'
+        if export_all:
+            selected_products = list(
+                Product.objects.filter(is_active=True).select_related('category').order_by('category__name', 'name')
+            )
+        else:
+            raw_ids = request.POST.getlist('product_ids')
+            valid_ids = [int(pid) for pid in raw_ids if str(pid).isdigit()]
+            selected_products = list(
+                Product.objects.filter(id__in=valid_ids).select_related('category').order_by('category__name', 'name')
+            )
+    else:
+        single_id = request.GET.get('product_id')
+        if single_id and str(single_id).isdigit():
+            selected_products = list(
+                Product.objects.filter(id=int(single_id)).select_related('category')
+            )
+        elif request.GET.get('all') == '1':
+            selected_products = list(
+                Product.objects.filter(is_active=True).select_related('category').order_by('category__name', 'name')
+            )
+        else:
+            selected_products = []
+
+    if not selected_products:
+        messages.error(request, "Select at least one product to export hybrid labels.")
+        return redirect('accounts:admin_dashboard')
+
+    # Build expanded label queue (hard cap at 120 labels per PDF to prevent memory abuse)
+    label_queue = []
+    for prod in selected_products:
+        if not prod.barcode:
+            prod.save()
+        for _ in range(copies):
+            if len(label_queue) < 120:
+                label_queue.append(prod)
+
+    buf = BytesIO()
+    pdf = canvas.Canvas(buf, pagesize=A4)
+    pdf.setTitle("Wellful Home - Hybrid Barcode & QR Labels")
+
+    page_w, page_h = A4
+    margin_x = 10 * mm
+    margin_y = 11 * mm
+    cols = 2
+    rows = 5
+    gap_x = 4 * mm
+    gap_y = 4 * mm
+    card_w = (page_w - (2 * margin_x) - gap_x) / cols
+    card_h = (page_h - (2 * margin_y) - ((rows - 1) * gap_y)) / rows
+
+    emerald_dark = colors.HexColor("#064e3b")
+    emerald_accent = colors.HexColor("#059669")
+    border_grey = colors.HexColor("#d6d3d1")
+    text_dark = colors.HexColor("#1c1917")
+    text_muted = colors.HexColor("#57534e")
+
+    per_page = cols * rows
+
+    for idx, prod in enumerate(label_queue):
+        slot = idx % per_page
+        if idx > 0 and slot == 0:
+            pdf.showPage()
+
+        col = slot % cols
+        row = slot // cols
+
+        x = margin_x + col * (card_w + gap_x)
+        y = page_h - margin_y - ((row + 1) * card_h) - (row * gap_y)
+
+        # Outer Cut-Guide Card
+        pdf.saveState()
+        pdf.setStrokeColor(border_grey)
+        pdf.setDash(2, 2)
+        pdf.setLineWidth(0.6)
+        pdf.roundRect(x, y, card_w, card_h, 3 * mm, stroke=1, fill=0)
+        pdf.restoreState()
+
+        # Top Emerald Brand Strip
+        header_h = 7.5 * mm
+        pdf.saveState()
+        pdf.setFillColor(emerald_dark)
+        pdf.roundRect(x, y + card_h - header_h, card_w, header_h, 2 * mm, stroke=0, fill=1)
+        pdf.rect(x, y + card_h - header_h, card_w, 2.5 * mm, stroke=0, fill=1)
+        pdf.setFillColor(colors.white)
+        pdf.setFont("Helvetica-Bold", 7.5)
+        pdf.drawString(x + 3 * mm, y + card_h - 5.1 * mm, "WELLFUL HOME")
+        pdf.setFont("Helvetica", 6.5)
+        pdf.drawRightString(x + card_w - 3 * mm, y + card_h - 5.1 * mm, prod.category.name[:24].upper())
+        pdf.restoreState()
+
+        # Left Content Zone: Product Title, Price, SKU, Vector Code 128 Barcode
+        title_text = prod.name if len(prod.name) <= 34 else prod.name[:33] + "…"
+        pdf.setFillColor(text_dark)
+        pdf.setFont("Helvetica-Bold", 8.5)
+        pdf.drawString(x + 3 * mm, y + card_h - 13 * mm, title_text)
+
+        # Prominent GHS Price Tag
+        pdf.setFillColor(emerald_accent)
+        pdf.setFont("Helvetica-Bold", 13)
+        pdf.drawString(x + 3 * mm, y + card_h - 20.5 * mm, f"GHS {prod.price_ghs:,.2f}")
+
+        pdf.setFillColor(text_muted)
+        pdf.setFont("Helvetica", 6.5)
+        pdf.drawString(x + 3 * mm, y + card_h - 24.5 * mm, f"SKU: {prod.sku}")
+
+        # Vector Code 128 Barcode (Auto-scaled to fit cleanly in left zone)
+        bc_val = prod.barcode
+        max_bc_w = 57 * mm
+        bc_bar_w = 0.31 * mm
+        bc_obj = code128.Code128(bc_val, barHeight=13.5 * mm, barWidth=bc_bar_w, lquiet=1.5 * mm, rquiet=1.5 * mm)
+        if bc_obj.width > max_bc_w:
+            scaled_w = max(bc_bar_w * (max_bc_w / bc_obj.width), 0.17 * mm)
+            bc_obj = code128.Code128(bc_val, barHeight=13.5 * mm, barWidth=scaled_w, lquiet=1.5 * mm, rquiet=1.5 * mm)
+        bc_obj.drawOn(pdf, x + 1.5 * mm, y + 6.5 * mm)
+
+        # Human-Readable Barcode Number Under Bars
+        pdf.setFillColor(text_dark)
+        pdf.setFont("Courier-Bold", 7.5)
+        pdf.drawString(x + 3.5 * mm, y + 2.8 * mm, bc_val)
+
+        # Right Zone: Vector Product QR Code (Scannable by any normal smartphone camera)
+        qr_url = f"{CANONICAL_SITE_URL}catalog/product/{prod.slug}/"
+        qr_widget = rl_qr.QrCodeWidget(qr_url, barLevel='H')
+        bounds = qr_widget.getBounds()
+        qr_w = bounds[2] - bounds[0]
+        qr_h = bounds[3] - bounds[1]
+        qr_size = 25 * mm
+        drawing = Drawing(qr_size, qr_size, transform=[qr_size / qr_w, 0, 0, qr_size / qr_h, 0, 0])
+        drawing.add(qr_widget)
+        qr_x = x + card_w - qr_size - 2.5 * mm
+        qr_y = y + 7.5 * mm
+        renderPDF.draw(drawing, pdf, qr_x, qr_y)
+
+        # QR Caption
+        pdf.setFillColor(emerald_dark)
+        pdf.setFont("Helvetica-Bold", 6)
+        pdf.drawCentredString(qr_x + (qr_size / 2), y + 4.3 * mm, "SCAN QR FOR SPECS")
+        pdf.setFillColor(text_muted)
+        pdf.setFont("Helvetica", 5.5)
+        pdf.drawCentredString(qr_x + (qr_size / 2), y + 2.1 * mm, "wellfulhome.com")
+
+    pdf.save()
+    pdf_bytes = buf.getvalue()
+    buf.close()
+
+    filename = f"wellfulhome-{selected_products[0].sku}-label.pdf" if len(selected_products) == 1 else "wellfulhome-bulk-labels.pdf"
+    response = HttpResponse(pdf_bytes, content_type="application/pdf")
+    response["Content-Disposition"] = f'inline; filename="{filename}"'
+    response["X-Content-Type-Options"] = "nosniff"
+    response["Cache-Control"] = "no-store"
+    return response

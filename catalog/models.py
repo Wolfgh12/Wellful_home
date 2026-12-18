@@ -71,6 +71,14 @@ class Product(models.Model):
     name = models.CharField(max_length=200)
     slug = models.SlugField(max_length=220, unique=True, blank=True)
     sku = models.CharField(max_length=50, unique=True, help_text="Stock Keeping Unit")
+    barcode = models.CharField(
+        max_length=64,
+        unique=True,
+        blank=True,
+        null=True,
+        db_index=True,
+        help_text="Code 128 / EAN / UPC barcode. Leave blank to auto-generate."
+    )
     image = models.ImageField(upload_to='products/%Y/%m/', blank=True, null=True)
     description = models.TextField()
     specifications = models.JSONField(
@@ -92,9 +100,22 @@ class Product(models.Model):
     class Meta:
         ordering = ['-created_at']
 
+    @staticmethod
+    def generate_unique_barcode():
+        while True:
+            candidate = f"WF{uuid.uuid4().int % 10**10:010d}"
+            if not Product.objects.filter(barcode=candidate).exists():
+                return candidate
+
     def save(self, *args, **kwargs):
         if not self.slug:
             self.slug = slugify(self.name)
+        if self.sku:
+            self.sku = self.sku.strip().upper()
+        if self.barcode:
+            self.barcode = self.barcode.strip().upper()
+        else:
+            self.barcode = self.generate_unique_barcode()
         super().save(*args, **kwargs)
 
     @property

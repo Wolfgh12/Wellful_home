@@ -39,7 +39,11 @@
                     </div>
                 </div>
 
-                <div class="flex items-center gap-3">
+                <div class="flex flex-wrap items-center gap-3">
+                    <a href="{% url 'catalog:barcode_scanner' %}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-stone-900 hover:bg-stone-800 border border-emerald-500/40 text-emerald-300 text-xs font-black shadow-md transition">
+                        <i data-lucide="scan-barcode" class="w-4 h-4"></i>
+                        <span>Shop Scanner</span>
+                    </a>
                     <a href="{% url 'catalog:admin_product_create' %}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-brand-950 text-xs font-black shadow-lg shadow-emerald-950/40 transition transform hover:-translate-y-0.5">
                         <i data-lucide="plus-circle" class="w-4 h-4"></i>
                         <span>+ Add New Product</span>
@@ -264,23 +268,49 @@
             </div>
         </div>
 
-        <!-- Inventory Quick Adjustment Table -->
+        <!-- Inventory Quick Adjustment Table & Bulk Label Print-Sheet Exporter -->
         <div class="bg-stone-900/90 border border-stone-800 rounded-3xl p-6 sm:p-8 shadow-xl space-y-5">
-            <div class="flex items-center justify-between">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                 <div>
                     <h2 class="text-lg font-black text-white tracking-tight flex items-center gap-2">
                         <i data-lucide="package-search" class="w-5 h-5 text-emerald-400"></i>
-                        <span>Warehouse Stock Levels & Quick Updates</span>
+                        <span>Warehouse Stock Levels &amp; Hybrid Label Printing</span>
                     </h2>
-                    <p class="text-xs text-stone-400 mt-0.5">Quickly adjust available stock numbers without accessing the Django ORM.</p>
+                    <p class="text-xs text-stone-400 mt-0.5">Adjust stock counts or select multiple products to export a print-ready A4 Barcode + QR PDF sheet.</p>
                 </div>
+
+                <!-- Standalone Bulk PDF Form (No Nested Forms) -->
+                <form id="bulkLabelsForm" method="post" action="{% url 'catalog:admin_bulk_labels_pdf' %}" target="_blank" class="flex flex-wrap items-center gap-2">
+                    {% csrf_token %}
+                    <label class="inline-flex items-center gap-1.5 text-[11px] font-bold text-stone-300 bg-stone-950 border border-stone-800 px-3 py-2 rounded-xl">
+                        <span>Copies each:</span>
+                        <select name="copies" class="bg-stone-900 border border-stone-700 text-emerald-300 rounded-md px-1.5 py-0.5 text-xs font-black focus:outline-none">
+                            <option value="1">1</option>
+                            <option value="2">2</option>
+                            <option value="4">4</option>
+                            <option value="5">5</option>
+                            <option value="10">10</option>
+                        </select>
+                    </label>
+                    <button type="submit" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs shadow-sm transition">
+                        <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+                        <span>Print Selected PDF</span>
+                    </button>
+                    <button type="submit" name="export_all" value="1" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-300 font-bold text-xs transition">
+                        <i data-lucide="files" class="w-3.5 h-3.5"></i>
+                        <span>All Active PDF</span>
+                    </button>
+                </form>
             </div>
 
             <div class="overflow-x-auto">
                 <table class="w-full text-left text-xs">
                     <thead>
                         <tr class="border-b border-stone-800 text-stone-400 uppercase tracking-wider font-bold">
-                            <th class="py-3 px-4">SKU / Product</th>
+                            <th class="py-3 px-3 w-8">
+                                <input type="checkbox" id="selectAllLabelProducts" onclick="toggleAllLabelCheckboxes(this)" class="w-4 h-4 rounded text-emerald-500 bg-stone-950 border-stone-700 focus:ring-emerald-500" title="Select all products for bulk label print">
+                            </th>
+                            <th class="py-3 px-4">SKU / Barcode / Product</th>
                             <th class="py-3 px-4">Care Pillar</th>
                             <th class="py-3 px-4">Price (GHS)</th>
                             <th class="py-3 px-4">Status</th>
@@ -292,9 +322,12 @@
                     <tbody class="divide-y divide-stone-800/60">
                         {% for product in inventory_products %}
                             <tr class="hover:bg-stone-800/40 transition">
+                                <td class="py-3 px-3">
+                                    <input type="checkbox" name="product_ids" value="{{ product.id }}" form="bulkLabelsForm" class="bulk-label-checkbox w-4 h-4 rounded text-emerald-500 bg-stone-950 border-stone-700 focus:ring-emerald-500">
+                                </td>
                                 <td class="py-3 px-4">
                                     <div class="font-bold text-white">{{ product.name }}</div>
-                                    <div class="text-[10px] text-stone-500">SKU: {{ product.sku }}</div>
+                                    <div class="text-[10px] text-stone-500 font-mono">SKU: {{ product.sku }} {% if product.barcode %}&bull; BC: {{ product.barcode }}{% endif %}</div>
                                 </td>
                                 <td class="py-3 px-4 text-stone-300">{{ product.category.name }}</td>
                                 <td class="py-3 px-4 font-bold text-white">GHS {{ product.price_ghs }}</td>
@@ -319,6 +352,9 @@
                                 </td>
                                 <td class="py-3 px-4 text-right">
                                     <div class="inline-flex items-center gap-2">
+                                        <a href="{% url 'catalog:admin_bulk_labels_pdf' %}?product_id={{ product.id }}&copies=1" target="_blank" class="p-1.5 rounded-lg bg-stone-900 hover:bg-emerald-950 border border-stone-700 hover:border-emerald-500/50 text-amber-300 hover:text-emerald-300 transition" title="Print Hybrid Barcode + QR Label PDF">
+                                            <i data-lucide="printer" class="w-4 h-4"></i>
+                                        </a>
                                         <a href="{% url 'catalog:admin_product_edit' product_id=product.id %}" class="p-1.5 rounded-lg bg-stone-900 hover:bg-stone-800 border border-stone-700 text-stone-300 hover:text-emerald-400 transition" title="Edit Product">
                                             <i data-lucide="edit-3" class="w-4 h-4"></i>
                                         </a>
@@ -333,7 +369,7 @@
                             </tr>
                         {% empty %}
                             <tr>
-                                <td colspan="7" class="py-8 text-center text-stone-500">No products configured in catalog.</td>
+                                <td colspan="8" class="py-8 text-center text-stone-500">No products configured in catalog.</td>
                             </tr>
                         {% endfor %}
                     </tbody>
@@ -479,4 +515,12 @@
 
     </div>
 </div>
+
+<script>
+    function toggleAllLabelCheckboxes(master) {
+        document.querySelectorAll('.bulk-label-checkbox').forEach(cb => {
+            cb.checked = master.checked;
+        });
+    }
+</script>
 {% endblock %}

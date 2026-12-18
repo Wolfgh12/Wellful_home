@@ -1,0 +1,524 @@
+{% extends 'base.html' %}
+
+{% block title %}Live Barcode &amp; Price Scanner | Wellful Home{% endblock %}
+
+{% block content %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.9/html5-qrcode.min.js" crossorigin="anonymous"></script>
+
+<section class="min-h-screen bg-gradient-to-b from-emerald-950 via-stone-950 to-stone-950 text-white py-8 sm:py-12 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-4xl mx-auto space-y-6">
+
+        <!-- Header -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-emerald-800/50">
+            <div class="space-y-1.5">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 text-[11px] font-black uppercase tracking-wider">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    {% if is_staff_user %}Staff &amp; Shop Price Scanner{% else %}Instant Shop Price Checker{% endif %}
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-white">
+                    Scan Product Barcode or QR Code
+                </h1>
+                <p class="text-xs sm:text-sm text-stone-400">
+                    Point your phone camera at any Wellful Home barcode or QR label to see the verified GHS price immediately.
+                </p>
+            </div>
+
+            <div class="flex items-center gap-2 self-start sm:self-auto">
+                {% if is_staff_user %}
+                <a href="{% url 'accounts:admin_dashboard' %}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 border border-stone-700 text-stone-200 text-xs font-bold transition">
+                    <i data-lucide="layout-dashboard" class="w-3.5 h-3.5 text-emerald-400"></i>
+                    <span>Dashboard</span>
+                </a>
+                {% endif %}
+                <a href="{% url 'catalog:product_list' %}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-black transition">
+                    <i data-lucide="grid" class="w-3.5 h-3.5"></i>
+                    <span>Catalog</span>
+                </a>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+            <!-- Left Column: Live Phone Camera + USB / Manual Input -->
+            <div class="lg:col-span-7 space-y-5">
+
+                <!-- Live Camera Viewport Card -->
+                <div class="bg-stone-900/90 border border-emerald-500/30 rounded-3xl p-5 shadow-2xl space-y-4">
+                    <div class="flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-2">
+                            <i data-lucide="scan-barcode" class="w-5 h-5 text-emerald-400"></i>
+                            <h2 class="text-sm font-black uppercase tracking-wider text-white">Phone Camera Scanner</h2>
+                        </div>
+                        <span id="cameraStatusBadge" class="text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full bg-stone-800 text-stone-300 border border-stone-700">
+                            Ready
+                        </span>
+                    </div>
+
+                    <!-- Viewfinder Container -->
+                    <div class="relative rounded-2xl overflow-hidden bg-black border-2 border-stone-800 min-h-[260px] flex items-center justify-center">
+                        <div id="qr-reader" class="w-full"></div>
+
+                        <div id="cameraPlaceholder" class="p-6 text-center space-y-3">
+                            <div class="w-16 h-16 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center mx-auto text-emerald-400">
+                                <i data-lucide="camera" class="w-8 h-8"></i>
+                            </div>
+                            <div class="space-y-1">
+                                <p class="text-sm font-bold text-white">Tap below to activate your rear camera</p>
+                                <p class="text-[11px] text-stone-400 max-w-xs mx-auto">
+                                    Reads 1D Code 128, EAN-13, UPC barcodes &amp; Wellful QR labels in real time.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Camera Controls -->
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <button
+                            id="btnStartCamera"
+                            type="button"
+                            onclick="startScanner()"
+                            class="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-brand-950 font-black text-xs shadow-lg transition"
+                        >
+                            <i data-lucide="camera" class="w-4 h-4"></i>
+                            <span>Start Camera Scanner</span>
+                        </button>
+
+                        <button
+                            id="btnStopCamera"
+                            type="button"
+                            onclick="stopScanner()"
+                            class="hidden flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-red-950 hover:bg-red-900 border border-red-500/50 text-red-200 font-black text-xs transition"
+                        >
+                            <i data-lucide="camera-off" class="w-4 h-4"></i>
+                            <span>Stop Camera</span>
+                        </button>
+
+                        <button
+                            id="btnToggleTorch"
+                            type="button"
+                            onclick="toggleTorch()"
+                            class="hidden inline-flex items-center justify-center gap-1.5 px-4 py-3 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-300 font-bold text-xs transition"
+                            title="Toggle Flashlight"
+                        >
+                            <i data-lucide="flashlight" class="w-4 h-4"></i>
+                            <span>Flash</span>
+                        </button>
+
+                        <!-- Photo Capture Fallback (Works on every phone even without live stream) -->
+                        <label class="inline-flex items-center justify-center gap-1.5 px-4 py-3 rounded-xl bg-stone-800 hover:bg-stone-700 border border-stone-700 text-stone-200 font-bold text-xs cursor-pointer transition">
+                            <i data-lucide="image-plus" class="w-4 h-4 text-emerald-400"></i>
+                            <span>Snap Photo</span>
+                            <input id="barcodePhotoInput" type="file" accept="image/*" capture="environment" class="hidden" onchange="scanFromPhoto(event)">
+                        </label>
+                    </div>
+
+                    <div id="cameraErrorBox" class="hidden p-3 rounded-xl bg-red-950/60 border border-red-500/40 text-red-200 text-xs leading-relaxed"></div>
+                </div>
+
+                <!-- USB Barcode Gun / Manual SKU Lookup -->
+                <div class="bg-stone-900/90 border border-stone-800 rounded-3xl p-5 shadow-xl space-y-3">
+                    <div class="flex items-center justify-between">
+                        <label for="manualBarcodeInput" class="text-xs font-black uppercase tracking-wider text-stone-300 flex items-center gap-2">
+                            <i data-lucide="keyboard" class="w-4 h-4 text-emerald-400"></i>
+                            <span>USB Barcode Gun / Manual Entry</span>
+                        </label>
+                        <span class="text-[10px] text-stone-500 font-semibold">Press Enter or pull trigger</span>
+                    </div>
+
+                    <form onsubmit="handleManualSubmit(event)" class="flex items-center gap-2">
+                        <input
+                            id="manualBarcodeInput"
+                            type="text"
+                            autocomplete="off"
+                            placeholder="Scan with USB gun or type Barcode / SKU (e.g. WF4829103847)"
+                            class="flex-1 bg-stone-950 border border-stone-700 focus:border-emerald-500 text-white rounded-xl px-4 py-3 text-xs font-mono focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                        >
+                        <button
+                            type="submit"
+                            class="px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs transition shrink-0"
+                        >
+                            Check Price
+                        </button>
+                    </form>
+                </div>
+
+            </div>
+
+            <!-- Right Column: Instant Price & Product Result Stage -->
+            <div class="lg:col-span-5">
+                <div class="bg-stone-900/90 border-2 border-emerald-500/30 rounded-3xl p-6 shadow-2xl space-y-5 sticky top-28">
+                    <div class="flex items-center justify-between pb-3 border-b border-stone-800">
+                        <span class="text-xs font-black uppercase tracking-wider text-emerald-400">Scan Result</span>
+                        <span id="lastScannedBadge" class="text-[10px] font-mono text-stone-500">Waiting for scan…</span>
+                    </div>
+
+                    <!-- Idle State -->
+                    <div id="resultIdle" class="py-10 text-center space-y-3">
+                        <div class="w-14 h-14 rounded-2xl bg-stone-800/80 border border-stone-700 flex items-center justify-center mx-auto text-stone-500">
+                            <i data-lucide="tag" class="w-7 h-7"></i>
+                        </div>
+                        <p class="text-xs font-bold text-stone-300">No product scanned yet</p>
+                        <p class="text-[11px] text-stone-500 max-w-xs mx-auto">
+                            Scan a barcode or QR label and the product photo, verified price in GHS, and details will appear right here.
+                        </p>
+                    </div>
+
+                    <!-- Loading State -->
+                    <div id="resultLoading" class="hidden py-12 text-center space-y-3">
+                        <div class="w-10 h-10 border-4 border-emerald-500/30 border-t-emerald-400 rounded-full animate-spin mx-auto"></div>
+                        <p class="text-xs font-bold text-emerald-300">Verifying product &amp; price…</p>
+                    </div>
+
+                    <!-- Not Found State -->
+                    <div id="resultError" class="hidden py-8 text-center space-y-3">
+                        <div class="w-12 h-12 rounded-2xl bg-red-950/70 border border-red-500/40 flex items-center justify-center mx-auto text-red-400">
+                            <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+                        </div>
+                        <p id="resultErrorText" class="text-xs font-bold text-red-300"></p>
+                        <button type="button" onclick="resetScanResult()" class="px-4 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 text-xs font-bold text-stone-200 transition">
+                            Scan Another Item
+                        </button>
+                    </div>
+
+                    <!-- Matched Product Price Card -->
+                    <div id="resultCard" class="hidden space-y-4">
+                        <div class="aspect-[4/3] w-full rounded-2xl bg-white p-3 flex items-center justify-center overflow-hidden border border-emerald-500/30">
+                            <img id="resImage" src="" alt="Product photo" class="hidden max-h-full max-w-full object-contain">
+                            <div id="resNoImage" class="hidden text-stone-400 flex flex-col items-center gap-1">
+                                <i data-lucide="package" class="w-10 h-10 text-emerald-700"></i>
+                                <span class="text-[10px] font-bold uppercase">Wellful Home Item</span>
+                            </div>
+                        </div>
+
+                        <div class="space-y-1.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <span id="resCategory" class="text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40"></span>
+                                <span id="resStockBadge" class="text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full"></span>
+                            </div>
+                            <h3 id="resName" class="text-lg font-black text-white leading-snug"></h3>
+                            <p id="resDesc" class="text-xs text-stone-400 leading-relaxed line-clamp-2"></p>
+                        </div>
+
+                        <!-- Highlighted GHS Price Banner -->
+                        <div class="p-4 rounded-2xl bg-gradient-to-r from-emerald-900/90 to-teal-900/90 border border-emerald-400/50 flex items-center justify-between">
+                            <div>
+                                <span class="text-[10px] font-black uppercase tracking-widest text-emerald-300 block">Verified Price</span>
+                                <span id="resPrice" class="text-2xl sm:text-3xl font-black text-white tracking-tight"></span>
+                            </div>
+                            <div class="text-right font-mono text-[10px] text-emerald-200 space-y-0.5">
+                                <div id="resSku"></div>
+                                <div id="resBarcode"></div>
+                            </div>
+                        </div>
+
+                        <!-- Public Action -->
+                        <a id="resProductUrl" href="#" class="w-full py-3.5 px-5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-brand-950 font-black text-xs shadow-lg flex items-center justify-center gap-2 transition">
+                            <span>View Full Product &amp; Order</span>
+                            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </a>
+
+                        <!-- Staff-Only Warehouse Controls -->
+                        <div id="resStaffPanel" class="hidden pt-3 border-t border-stone-800 space-y-2.5">
+                            <div class="flex items-center justify-between text-xs">
+                                <span class="text-stone-400 font-bold">Warehouse Units On-Hand:</span>
+                                <span id="resStaffStock" class="font-black text-amber-300"></span>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <a id="resEditUrl" href="#" class="py-2.5 px-3 rounded-xl bg-stone-800 hover:bg-stone-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                                    <i data-lucide="edit-3" class="w-3.5 h-3.5 text-emerald-400"></i>
+                                    <span>Edit Product</span>
+                                </a>
+                                <a id="resLabelUrl" href="#" target="_blank" class="py-2.5 px-3 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                                    <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+                                    <span>Print Label PDF</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<script>
+    const LOOKUP_ENDPOINT = "{% url 'catalog:api_barcode_lookup' %}";
+    let html5QrCode = null;
+    let isScannerRunning = false;
+    let torchOn = false;
+    let lastCode = "";
+    let lastScanTime = 0;
+
+    function playScanBeep() {
+        try {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            const ctx = new AudioCtx();
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(1046.5, ctx.currentTime);
+            gain.gain.setValueAtTime(0.12, ctx.currentTime);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start();
+            osc.stop(ctx.currentTime + 0.12);
+        } catch (e) {}
+    }
+
+    function setCameraStatus(text, isLive = false) {
+        const badge = document.getElementById("cameraStatusBadge");
+        if (!badge) return;
+        badge.textContent = text;
+        badge.className = isLive
+            ? "text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/40"
+            : "text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full bg-stone-800 text-stone-300 border border-stone-700";
+    }
+
+    function showCameraError(msg) {
+        const box = document.getElementById("cameraErrorBox");
+        if (box) {
+            box.textContent = msg;
+            box.classList.remove("hidden");
+        }
+    }
+
+    function hideCameraError() {
+        const box = document.getElementById("cameraErrorBox");
+        if (box) box.classList.add("hidden");
+    }
+
+    function getSupportedFormats() {
+        if (typeof Html5QrcodeSupportedFormats === "undefined") return undefined;
+        return [
+            Html5QrcodeSupportedFormats.CODE_128,
+            Html5QrcodeSupportedFormats.QR_CODE,
+            Html5QrcodeSupportedFormats.EAN_13,
+            Html5QrcodeSupportedFormats.EAN_8,
+            Html5QrcodeSupportedFormats.UPC_A,
+            Html5QrcodeSupportedFormats.UPC_E,
+            Html5QrcodeSupportedFormats.CODE_39,
+        ];
+    }
+
+    async function startScanner() {
+        hideCameraError();
+        if (typeof Html5Qrcode === "undefined") {
+            showCameraError("Scanner library failed to load. Check your internet connection and refresh.");
+            return;
+        }
+        if (!window.isSecureContext && location.hostname !== "localhost" && location.hostname !== "127.0.0.1") {
+            showCameraError("Live phone camera requires HTTPS (https://wellfulhome.com/catalog/scan/). You can still use 'Snap Photo' or manual entry right now.");
+            return;
+        }
+
+        const placeholder = document.getElementById("cameraPlaceholder");
+        const btnStart = document.getElementById("btnStartCamera");
+        const btnStop = document.getElementById("btnStopCamera");
+        const btnTorch = document.getElementById("btnToggleTorch");
+
+        try {
+            if (!html5QrCode) {
+                html5QrCode = new Html5Qrcode("qr-reader", {
+                    formatsToSupport: getSupportedFormats(),
+                    verbose: false,
+                });
+            }
+
+            setCameraStatus("Starting…", false);
+            if (placeholder) placeholder.classList.add("hidden");
+
+            await html5QrCode.start(
+                { facingMode: "environment" },
+                {
+                    fps: 12,
+                    qrbox: (vw, vh) => ({
+                        width: Math.min(Math.floor(vw * 0.86), 340),
+                        height: Math.min(Math.floor(vh * 0.52), 185),
+                    }),
+                    aspectRatio: 1.333,
+                },
+                (decodedText) => handleDecodedCode(decodedText),
+                () => {}
+            );
+
+            isScannerRunning = true;
+            setCameraStatus("Live Scanning", true);
+            if (btnStart) btnStart.classList.add("hidden");
+            if (btnStop) btnStop.classList.remove("hidden");
+
+            // Show flashlight button only if rear camera supports torch
+            try {
+                const caps = html5QrCode.getRunningTrackCameraCapabilities();
+                if (caps && caps.torchFeature && caps.torchFeature().isSupported()) {
+                    if (btnTorch) btnTorch.classList.remove("hidden");
+                }
+            } catch (e) {}
+        } catch (err) {
+            if (placeholder) placeholder.classList.remove("hidden");
+            setCameraStatus("Camera Blocked", false);
+            showCameraError("Camera access was denied or unavailable on this device. Allow camera permission in your browser settings, or tap 'Snap Photo' to scan a barcode photo.");
+        }
+    }
+
+    async function stopScanner() {
+        if (html5QrCode && isScannerRunning) {
+            try {
+                await html5QrCode.stop();
+            } catch (e) {}
+        }
+        isScannerRunning = false;
+        torchOn = false;
+        setCameraStatus("Stopped", false);
+        const placeholder = document.getElementById("cameraPlaceholder");
+        const btnStart = document.getElementById("btnStartCamera");
+        const btnStop = document.getElementById("btnStopCamera");
+        const btnTorch = document.getElementById("btnToggleTorch");
+        if (placeholder) placeholder.classList.remove("hidden");
+        if (btnStart) btnStart.classList.remove("hidden");
+        if (btnStop) btnStop.classList.add("hidden");
+        if (btnTorch) btnTorch.classList.add("hidden");
+    }
+
+    async function toggleTorch() {
+        if (!html5QrCode || !isScannerRunning) return;
+        try {
+            const caps = html5QrCode.getRunningTrackCameraCapabilities();
+            if (caps && caps.torchFeature && caps.torchFeature().isSupported()) {
+                torchOn = !torchOn;
+                await caps.torchFeature().apply(torchOn);
+            }
+        } catch (e) {}
+    }
+
+    async function scanFromPhoto(event) {
+        hideCameraError();
+        const file = event.target.files && event.target.files[0];
+        if (!file) return;
+
+        if (isScannerRunning) {
+            await stopScanner();
+        }
+        try {
+            if (!html5QrCode) {
+                html5QrCode = new Html5Qrcode("qr-reader", {
+                    formatsToSupport: getSupportedFormats(),
+                    verbose: false,
+                });
+            }
+            const decodedText = await html5QrCode.scanFile(file, false);
+            handleDecodedCode(decodedText);
+        } catch (err) {
+            showCameraError("Could not read a barcode or QR code in that photo. Hold the phone steady in good lighting and try again.");
+        } finally {
+            event.target.value = "";
+        }
+    }
+
+    function handleManualSubmit(event) {
+        event.preventDefault();
+        const input = document.getElementById("manualBarcodeInput");
+        const val = (input.value || "").trim();
+        if (!val) return;
+        lookupBarcode(val);
+        input.select();
+    }
+
+    function handleDecodedCode(decodedText) {
+        const now = Date.now();
+        if (decodedText === lastCode && now - lastScanTime < 2200) {
+            return;
+        }
+        lastCode = decodedText;
+        lastScanTime = now;
+        playScanBeep();
+        if (navigator.vibrate) navigator.vibrate(80);
+        const input = document.getElementById("manualBarcodeInput");
+        if (input) input.value = decodedText;
+        lookupBarcode(decodedText);
+    }
+
+    function resetScanResult() {
+        document.getElementById("resultIdle").classList.remove("hidden");
+        document.getElementById("resultLoading").classList.add("hidden");
+        document.getElementById("resultError").classList.add("hidden");
+        document.getElementById("resultCard").classList.add("hidden");
+        document.getElementById("lastScannedBadge").textContent = "Waiting for scan…";
+        lastCode = "";
+    }
+
+    async function lookupBarcode(code) {
+        document.getElementById("resultIdle").classList.add("hidden");
+        document.getElementById("resultError").classList.add("hidden");
+        document.getElementById("resultCard").classList.add("hidden");
+        document.getElementById("resultLoading").classList.remove("hidden");
+        document.getElementById("lastScannedBadge").textContent = code.length > 26 ? code.slice(0, 26) + "…" : code;
+
+        try {
+            const res = await fetch(`${LOOKUP_ENDPOINT}?code=${encodeURIComponent(code)}`, {
+                headers: { "X-Requested-With": "XMLHttpRequest" },
+            });
+            const data = await res.json();
+            document.getElementById("resultLoading").classList.add("hidden");
+
+            if (!res.ok || !data.found) {
+                document.getElementById("resultErrorText").textContent = data.error || "Product not found.";
+                document.getElementById("resultError").classList.remove("hidden");
+                return;
+            }
+
+            const imgEl = document.getElementById("resImage");
+            const noImgEl = document.getElementById("resNoImage");
+            if (data.image_url) {
+                imgEl.src = data.image_url;
+                imgEl.alt = data.name;
+                imgEl.classList.remove("hidden");
+                noImgEl.classList.add("hidden");
+            } else {
+                imgEl.classList.add("hidden");
+                noImgEl.classList.remove("hidden");
+            }
+
+            document.getElementById("resCategory").textContent = data.category;
+            document.getElementById("resName").textContent = data.name;
+            document.getElementById("resDesc").textContent = data.description;
+            document.getElementById("resPrice").textContent = `GHS ${data.price_ghs}`;
+            document.getElementById("resSku").textContent = `SKU: ${data.sku}`;
+            document.getElementById("resBarcode").textContent = data.barcode ? `CODE: ${data.barcode}` : "";
+            document.getElementById("resProductUrl").href = data.product_url;
+
+            const stockBadge = document.getElementById("resStockBadge");
+            if (data.in_stock) {
+                stockBadge.textContent = "In Stock";
+                stockBadge.className = "text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/40";
+            } else {
+                stockBadge.textContent = "Backorder";
+                stockBadge.className = "text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40";
+            }
+
+            const staffPanel = document.getElementById("resStaffPanel");
+            if (data.is_staff_view) {
+                document.getElementById("resStaffStock").textContent = `${data.stock_quantity} units`;
+                document.getElementById("resEditUrl").href = data.edit_url;
+                document.getElementById("resLabelUrl").href = data.label_pdf_url;
+                staffPanel.classList.remove("hidden");
+            } else {
+                staffPanel.classList.add("hidden");
+            }
+
+            document.getElementById("resultCard").classList.remove("hidden");
+            if (window.lucide) lucide.createIcons();
+        } catch (err) {
+            document.getElementById("resultLoading").classList.add("hidden");
+            document.getElementById("resultErrorText").textContent = "Network error while checking price. Please try again.";
+            document.getElementById("resultError").classList.remove("hidden");
+        }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+        const input = document.getElementById("manualBarcodeInput");
+        if (input) input.focus();
+    });
+</script>
+{% endblock %}
