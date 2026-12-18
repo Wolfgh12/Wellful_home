@@ -192,11 +192,6 @@
                     </div>
                 {% endif %}
 
-                <a href="{% url 'catalog:barcode_scanner' %}" class="inline-flex items-center gap-1.5 px-2.5 xl:px-3 py-2 rounded-xl bg-emerald-900/60 border border-emerald-400/50 hover:bg-emerald-900 text-emerald-100 text-xs font-black shadow-xs transition whitespace-nowrap shrink-0" title="Scan Product Barcode to Check Price">
-                    <i data-lucide="scan-barcode" class="w-4 h-4 text-emerald-300 shrink-0"></i>
-                    <span class="hidden sm:inline">Scan Price</span>
-                </a>
-
                 <button type="button" onclick="openQrModal()" class="inline-flex items-center gap-1.5 px-2.5 xl:px-3 py-2 rounded-xl bg-emerald-900/60 border border-emerald-400/50 hover:bg-emerald-900 text-emerald-100 text-xs font-black shadow-xs transition whitespace-nowrap shrink-0" title="Scan or Download Wellful Home QR Code">
                     <i data-lucide="qr-code" class="w-4 h-4 text-emerald-300 shrink-0"></i>
                     <span class="hidden xl:inline">Site QR</span>
@@ -229,10 +224,6 @@
                 <a href="{% url 'catalog:product_list' %}" class="px-4 py-2.5 rounded-xl bg-white text-emerald-950 font-black flex items-center justify-between shadow-xs">
                     <span>Explore Catalog</span>
                     <i data-lucide="arrow-right" class="w-4 h-4"></i>
-                </a>
-                <a href="{% url 'catalog:barcode_scanner' %}" class="px-4 py-2.5 rounded-xl bg-emerald-900 border border-emerald-500/60 text-emerald-100 font-black flex items-center gap-2 shadow-xs">
-                    <i data-lucide="scan-barcode" class="w-4 h-4 text-emerald-300"></i>
-                    <span>Scan Barcode / Check Price</span>
                 </a>
                 <a href="{% if user.is_staff or user.is_superuser %}{% url 'accounts:admin_dashboard' %}{% else %}{% url 'accounts:admin_login' %}{% endif %}" class="px-4 py-2.5 rounded-xl text-emerald-100 hover:bg-emerald-700/80 flex items-center gap-2 transition">
                     <i data-lucide="shield-check" class="w-4 h-4 text-emerald-300"></i>
