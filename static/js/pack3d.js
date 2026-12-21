@@ -117,6 +117,32 @@ function injectScopedStyles() {
       width: 100%; touch-action: none; cursor: grab;
     }
     .wf3d-stage:active { cursor: grabbing; }
+    .wf3d-zoom {
+      position: absolute; right: 12px; bottom: 12px; z-index: 12;
+      display: flex; flex-direction: column; align-items: center;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(6, 78, 59, 0.16);
+      border-radius: 999px; padding: 4px;
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 8px 20px rgba(15, 27, 45, 0.14);
+    }
+    .wf3d-zoom button {
+      border: 0; background: transparent; color: #022c22;
+      width: 34px; height: 34px; border-radius: 999px;
+      font-size: 18px; font-weight: 800; line-height: 1;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: 0.15s ease;
+    }
+    .wf3d-zoom button:hover:not(:disabled) {
+      background: var(--wf3d-accent, #047857); color: #fff;
+    }
+    .wf3d-zoom button:disabled {
+      opacity: 0.35; cursor: not-allowed;
+    }
+    .wf3d-zoom-sep {
+      width: 18px; height: 1px; background: rgba(15, 27, 45, 0.14);
+      margin: 2px 0;
+    }
     .wf3d-dock {
       order: 3; position: relative; z-index: 10; flex-shrink: 0;
       display: flex; align-items: center; gap: 4px; padding: 8px 10px;
@@ -169,6 +195,7 @@ function injectScopedStyles() {
         box-shadow: 0 10px 26px rgba(15, 27, 45, 0.14);
       }
       .wf3d-dock button { background: transparent; padding: 6px 10px; min-height: 30px; }
+      .wf3d-zoom { right: 14px; bottom: 64px; }
     }
   `;
   document.head.appendChild(style);
@@ -317,6 +344,23 @@ export function mountWellfulPack3D(container, config) {
   container.appendChild(root);
 
   const stage = el('div', 'wf3d-stage');
+  const zoomWrap = el('div', 'wf3d-zoom');
+  zoomWrap.setAttribute('aria-label', '3D zoom controls');
+
+  const zoomInBtn = el('button', '', '+');
+  zoomInBtn.type = 'button';
+  zoomInBtn.title = 'Zoom in';
+  zoomInBtn.setAttribute('aria-label', 'Zoom in on 3D pack');
+
+  const zoomOutBtn = el('button', '', '−');
+  zoomOutBtn.type = 'button';
+  zoomOutBtn.title = 'Zoom out';
+  zoomOutBtn.setAttribute('aria-label', 'Zoom out of 3D pack');
+
+  zoomWrap.append(zoomInBtn, el('span', 'wf3d-zoom-sep'), zoomOutBtn);
+  zoomWrap.addEventListener('pointerdown', (e) => e.stopPropagation());
+  zoomWrap.addEventListener('dblclick', (e) => e.stopPropagation());
+  stage.appendChild(zoomWrap);
   root.appendChild(stage);
 
   // Top bar
@@ -493,6 +537,40 @@ export function mountWellfulPack3D(container, config) {
   controls.addEventListener('start', () => { camAnim = null; });
   renderer.domElement.addEventListener('dblclick', () => goTo('hero'));
 
+  function syncZoomButtons() {
+    const dist = camera.position.distanceTo(controls.target);
+    zoomInBtn.disabled = dist <= controls.minDistance + 0.05;
+    zoomOutBtn.disabled = dist >= controls.maxDistance - 0.05;
+  }
+
+  function zoomBy(factor) {
+    const offset = camera.position.clone().sub(controls.target);
+    const currentDist = offset.length();
+    const nextDist = THREE.MathUtils.clamp(
+      currentDist * factor,
+      controls.minDistance,
+      controls.maxDistance
+    );
+    if (Math.abs(nextDist - currentDist) < 0.005) {
+      syncZoomButtons();
+      return;
+    }
+    const fromSph = new THREE.Spherical().setFromVector3(offset);
+    const toSph = fromSph.clone();
+    toSph.radius = nextDist;
+    camAnim = {
+      t0: performance.now(),
+      duration: 240,
+      fromSph,
+      toSph,
+      dTheta: 0,
+    };
+  }
+
+  zoomInBtn.addEventListener('click', () => zoomBy(0.8));
+  zoomOutBtn.addEventListener('click', () => zoomBy(1.25));
+  controls.addEventListener('change', syncZoomButtons);
+
   spinBtn.addEventListener('click', () => {
     controls.autoRotate = !controls.autoRotate;
     spinBtn.classList.toggle('active', controls.autoRotate);
@@ -553,7 +631,8 @@ export function mountWellfulPack3D(container, config) {
         materials[i].map = m;
         materials[i].needsUpdate = true;
       });
-      statusEl.textContent = 'Drag to rotate';
+      statusEl.textContent = 'Drag to rotate · +/- to zoom';
+      syncZoomButtons();
     };
     img.onerror = () => {
       if (token !== loadToken) return;

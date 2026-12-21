@@ -3,246 +3,223 @@
 {% block title %}{{ category.name }} | Wellful Home Catalog{% endblock %}
 
 {% block content %}
-<!-- Pillar Header Section -->
-<section class="bg-gradient-to-b from-stone-100 via-stone-50 to-white border-b border-stone-200/80 pt-7 pb-10 sm:pt-12 sm:pb-16">
+<!-- Compact Breadcrumb Bar -->
+<section class="bg-stone-50 border-b border-stone-200/80 py-4">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        <!-- Breadcrumb -->
-        <nav class="flex items-center space-x-2 text-xs font-semibold text-stone-500 mb-5 overflow-x-auto whitespace-nowrap">
+        <nav class="flex items-center space-x-2 text-xs font-semibold text-stone-500 overflow-x-auto whitespace-nowrap">
             <a href="{% url 'home' %}" class="hover:text-emerald-700 transition">Home</a>
             <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-stone-400 shrink-0"></i>
             <a href="{% url 'catalog:product_list' %}" class="hover:text-emerald-700 transition">Catalog</a>
             <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-stone-400 shrink-0"></i>
             <span class="text-stone-900 truncate">{{ category.name }}</span>
         </nav>
+    </div>
+</section>
 
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-center">
-            <div class="lg:col-span-8 space-y-3 sm:space-y-4">
-                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100/70 border border-emerald-200 text-emerald-900 text-xs font-bold tracking-wide">
-                    <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
-                    {{ category.get_pillar_type_display }}
+<!-- Products First Section -->
+<section class="py-8 sm:py-12 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+        <!-- Dedicated InheritanceBox Proprietary Platform Banner (Wellful Trace Only) -->
+        {% if category.pillar_type == 'DEPOSITORY' or category.slug == 'wellful-trace' or 'trace' in category.slug or category.slug == 'wellful-data' or 'data' in category.slug %}
+        <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-950 via-stone-950 to-emerald-950 border-2 border-emerald-500/40 shadow-2xl p-6 sm:p-8 mb-8 text-white">
+            <!-- Ambient Glow -->
+            <div class="absolute -top-24 -right-24 w-72 h-72 bg-emerald-500/15 rounded-full blur-3xl pointer-events-none"></div>
+
+            <div class="relative z-10 space-y-5">
+                <!-- Top Badges -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-[10px] sm:text-xs font-black uppercase tracking-wider">
+                        <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-400"></i>
+                        Proprietary Data Disbursement Platform
+                    </span>
+                    <span class="text-[10px] sm:text-xs text-stone-400 font-semibold">
+                        Certified Digital Estate Security
+                    </span>
                 </div>
-                <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black text-brand-950 tracking-tight">
-                    {{ category.name }}
-                </h1>
-                <p class="text-sm sm:text-lg text-stone-600 leading-relaxed max-w-3xl">
-                    {{ category.description }}
-                </p>
-            </div>
 
-            <div class="hidden lg:flex lg:col-span-4 justify-end">
-                <div class="w-28 h-28 rounded-3xl bg-brand-900 text-white flex items-center justify-center shadow-xl border border-brand-800">
-                    <i data-lucide="{{ category.icon|default:'package' }}" class="w-12 h-12 text-emerald-400"></i>
+                <!-- Headline & Story -->
+                <div class="space-y-2 max-w-2xl">
+                    <h2 class="text-2xl sm:text-3xl font-black text-white tracking-tight leading-tight">
+                        Protect Your Legacy with <span class="text-emerald-400 underline decoration-emerald-500/50 underline-offset-4">InheritanceBox</span>
+                    </h2>
+                    <p class="text-xs sm:text-sm text-stone-300 leading-relaxed">
+                        Never leave your family's future to chance. Your critical assets—<strong class="text-white">land deeds and titles</strong>, <strong class="text-white">bank account registries</strong>, <strong class="text-white">life insurance policies</strong>, and priceless <strong class="text-white">family moments and archives</strong>—are securely stored and disbursed through our proprietary platform.
+                    </p>
+                </div>
+
+                <!-- 4 Pillars Feature Grid -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
+                    <div class="p-3 rounded-2xl bg-stone-900/80 border border-emerald-500/20">
+                        <i data-lucide="file-badge" class="w-4 h-4 text-emerald-400 mb-1.5"></i>
+                        <span class="block text-xs font-bold text-white leading-tight">Land Deeds &amp; Titles</span>
+                        <span class="block text-[10px] text-stone-400 mt-0.5">Verified Registry</span>
+                    </div>
+                    <div class="p-3 rounded-2xl bg-stone-900/80 border border-emerald-500/20">
+                        <i data-lucide="landmark" class="w-4 h-4 text-emerald-400 mb-1.5"></i>
+                        <span class="block text-xs font-bold text-white leading-tight">Bank Accounts</span>
+                        <span class="block text-[10px] text-stone-400 mt-0.5">Account Handover</span>
+                    </div>
+                    <div class="p-3 rounded-2xl bg-stone-900/80 border border-emerald-500/20">
+                        <i data-lucide="shield" class="w-4 h-4 text-emerald-400 mb-1.5"></i>
+                        <span class="block text-xs font-bold text-white leading-tight">Insurance Policies</span>
+                        <span class="block text-[10px] text-stone-400 mt-0.5">Claims Continuity</span>
+                    </div>
+                    <div class="p-3 rounded-2xl bg-stone-900/80 border border-emerald-500/20">
+                        <i data-lucide="heart" class="w-4 h-4 text-emerald-400 mb-1.5"></i>
+                        <span class="block text-xs font-bold text-white leading-tight">Family Moments</span>
+                        <span class="block text-[10px] text-stone-400 mt-0.5">Vaulted Media</span>
+                    </div>
+                </div>
+
+                <!-- CTA Actions -->
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-2">
+                    <a 
+                        href="https://www.inheritancebox.com" 
+                        target="_blank" 
+                        rel="noopener noreferrer" 
+                        class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-brand-950 font-black text-xs shadow-lg shadow-emerald-950/40 transition transform hover:-translate-y-0.5"
+                    >
+                        <span>Access InheritanceBox Portal</span>
+                        <i data-lucide="external-link" class="w-4 h-4"></i>
+                    </a>
+                    <span class="text-[11px] text-stone-400 text-center sm:text-left flex items-center justify-center sm:justify-start gap-1.5">
+                        <i data-lucide="lock" class="w-3.5 h-3.5 text-emerald-400 shrink-0"></i>
+                        Direct end-to-end encrypted distribution.
+                    </span>
                 </div>
             </div>
         </div>
+        {% endif %}
+
+        <!-- Physical Hardware Products Section (Suppressed for Wellful Trace) -->
+        {% if products or category.pillar_type != 'DEPOSITORY' and category.slug != 'wellful-trace' and 'trace' not in category.slug and category.slug != 'wellful-data' and 'data' not in category.slug %}
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-5 mb-6 border-b border-stone-200">
+            <div>
+                <h1 class="text-xl sm:text-2xl font-black text-stone-900">Available Products</h1>
+                <span class="text-xs text-stone-500">{{ products|length }} active items in {{ category.name }}</span>
+            </div>
+            <div class="text-xs font-semibold text-stone-500 whitespace-nowrap">
+                Prices in Ghanaian Cedis (GHS)
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+            {% for product in products %}
+            <div class="bg-stone-50 border border-stone-200 hover:border-emerald-500/60 hover:shadow-lg rounded-2xl p-5 flex flex-col justify-between transition-all duration-200 group">
+                <div class="space-y-3.5">
+                    <!-- Product Image Viewport -->
+                    <a href="{% url 'catalog:product_detail' product.slug %}" class="block aspect-[4/3] rounded-xl bg-white border border-stone-200/80 p-3 overflow-hidden relative flex items-center justify-center shadow-inner">
+                        {% if product.image %}
+                            <img 
+                                src="{{ product.image.url }}" 
+                                alt="{{ product.name }}" 
+                                class="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300"
+                            >
+                        {% else %}
+                            <div class="w-12 h-12 rounded-2xl bg-stone-100 flex items-center justify-center text-stone-400 group-hover:scale-110 transition-transform">
+                                <i data-lucide="{{ category.icon|default:'package' }}" class="w-6 h-6 text-emerald-600"></i>
+                            </div>
+                        {% endif %}
+                    </a>
+
+                    <!-- Header tags -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] font-bold pt-1">
+                        <span class="text-stone-400 uppercase tracking-wider whitespace-nowrap">SKU: {{ product.sku }}</span>
+                        {% if product.stock_quantity > 0 %}
+                            <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold whitespace-nowrap shrink-0">In Stock</span>
+                        {% else %}
+                            <span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold whitespace-nowrap shrink-0">Backorder</span>
+                        {% endif %}
+                    </div>
+
+                    <!-- Product Name & Description -->
+                    <h3 class="text-base font-bold text-stone-900 leading-snug">
+                        <a href="{% url 'catalog:product_detail' product.slug %}" class="hover:text-emerald-700 transition">
+                            {{ product.name }}
+                        </a>
+                    </h3>
+                    <p class="text-xs text-stone-600 line-clamp-2 leading-relaxed">
+                        {{ product.description }}
+                    </p>
+                </div>
+
+                <!-- Price and Action -->
+                <div class="pt-4 mt-4 border-t border-stone-200/80 flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-stone-400 block">Price</span>
+                        <span class="text-lg font-black text-brand-950 whitespace-nowrap">GHS {{ product.price_ghs }}</span>
+                    </div>
+                    <a 
+                        href="{% url 'catalog:product_detail' product.slug %}" 
+                        class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-brand-900 hover:bg-emerald-800 text-white text-xs font-bold transition shadow-sm whitespace-nowrap shrink-0"
+                    >
+                        <span>View Specs</span>
+                        <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+                    </a>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-span-full py-16 px-6 text-center bg-stone-50 rounded-3xl border border-dashed border-stone-300">
+                <div class="w-14 h-14 rounded-2xl bg-stone-200/60 flex items-center justify-center mx-auto mb-4 text-stone-400">
+                    <i data-lucide="package" class="w-7 h-7"></i>
+                </div>
+                <h3 class="text-base font-bold text-stone-800 mb-1">No Products Currently Available</h3>
+                <p class="text-xs text-stone-500 max-w-md mx-auto">
+                    New items are arriving soon in {{ category.name }}. Check back shortly.
+                </p>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
 
     </div>
 </section>
 
-<!-- Main Catalog Content -->
-<section class="py-8 sm:py-16 bg-white min-h-[500px]">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10">
+<!-- Category Info & All 4 Care Pillars (Below Products) -->
+<section class="bg-gradient-to-b from-stone-50 to-white border-t border-stone-200/80 py-10 sm:py-14">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
 
-            <!-- Sidebar Pillar Switcher (Horizontal pills on mobile, sticky sidebar on desktop) -->
-            <aside class="lg:col-span-3 min-w-0">
-                <!-- Mobile Scrollable Pillar Bar -->
-                <div class="lg:hidden flex items-center gap-2 overflow-x-auto pb-2 -mx-4 px-4">
-                    {% for cat in all_categories %}
-                    <a
-                        href="{% url 'catalog:category_detail' cat.slug %}"
-                        class="shrink-0 whitespace-nowrap px-4 py-2 rounded-full text-xs font-bold border transition {% if cat.slug == category.slug %}bg-brand-900 text-white border-brand-900 shadow-sm{% else %}bg-stone-50 text-stone-700 border-stone-200 hover:bg-stone-100{% endif %}"
-                    >
-                        {{ cat.name }}
-                    </a>
-                    {% endfor %}
+        <!-- About This Department -->
+        <div class="bg-white border border-stone-200/80 rounded-3xl p-6 sm:p-8 shadow-sm">
+            <div class="space-y-2.5 max-w-3xl">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100/70 border border-emerald-200 text-emerald-900 text-xs font-bold tracking-wide">
+                    <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+                    {{ category.get_pillar_type_display }}
                 </div>
-
-                <!-- Desktop Sticky Sidebar -->
-                <div class="hidden lg:block bg-stone-50 border border-stone-200/80 rounded-3xl p-6 sticky top-28 space-y-4">
-                    <h3 class="text-xs font-black uppercase tracking-wider text-stone-400 pb-2 border-b border-stone-200">
-                        All 7 Care Pillars
-                    </h3>
-                    <nav class="space-y-1">
-                        {% for cat in all_categories %}
-                        <a 
-                            href="{% url 'catalog:category_detail' cat.slug %}" 
-                            class="flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold transition {% if cat.slug == category.slug %}bg-brand-900 text-white shadow-sm{% else %}text-stone-700 hover:bg-stone-200/60 hover:text-stone-900{% endif %}"
-                        >
-                            <span class="truncate pr-2">{{ cat.name }}</span>
-                            <i data-lucide="chevron-right" class="w-3.5 h-3.5 shrink-0 opacity-70"></i>
-                        </a>
-                        {% endfor %}
-                    </nav>
-
-                    <div class="pt-4 border-t border-stone-200">
-                        <a href="{% url 'catalog:product_list' %}" class="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl border border-stone-300 text-xs font-bold text-stone-700 hover:bg-white transition">
-                            <i data-lucide="grid" class="w-3.5 h-3.5"></i>
-                            View Full Catalog
-                        </a>
-                    </div>
-                </div>
-            </aside>
-
-            <!-- Product Grid -->
-            <main class="lg:col-span-9">
-
-                <!-- Dedicated InheritanceBox Proprietary Platform Banner (Wellful Trace Only) -->
-                {% if category.pillar_type == 'DEPOSITORY' or category.slug == 'wellful-trace' or 'trace' in category.slug or category.slug == 'wellful-data' or 'data' in category.slug %}
-                <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-950 via-stone-950 to-emerald-950 border-2 border-emerald-500/40 shadow-2xl p-6 sm:p-8 mb-8 text-white">
-                    <!-- Ambient Glow -->
-                    <div class="absolute -top-24 -right-24 w-72 h-72 bg-emerald-500/15 rounded-full blur-3xl pointer-events-none"></div>
-
-                    <div class="relative z-10 space-y-5">
-                        <!-- Top Badges -->
-                        <div class="flex flex-wrap items-center gap-2">
-                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-[10px] sm:text-xs font-black uppercase tracking-wider">
-                                <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-400"></i>
-                                Proprietary Data Disbursement Platform
-                            </span>
-                            <span class="text-[10px] sm:text-xs text-stone-400 font-semibold">
-                                Certified Digital Estate Security
-                            </span>
-                        </div>
-
-                        <!-- Headline & Story -->
-                        <div class="space-y-2 max-w-2xl">
-                            <h2 class="text-2xl sm:text-3xl font-black text-white tracking-tight leading-tight">
-                                Protect Your Legacy with <span class="text-emerald-400 underline decoration-emerald-500/50 underline-offset-4">InheritanceBox</span>
-                            </h2>
-                            <p class="text-xs sm:text-sm text-stone-300 leading-relaxed">
-                                Never leave your family's future to chance. Your critical assets—<strong class="text-white">land deeds and titles</strong>, <strong class="text-white">bank account registries</strong>, <strong class="text-white">life insurance policies</strong>, and priceless <strong class="text-white">family moments and archives</strong>—are securely stored and disbursed through our proprietary platform.
-                            </p>
-                        </div>
-
-                        <!-- 4 Pillars Feature Grid -->
-                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
-                            <div class="p-3 rounded-2xl bg-stone-900/80 border border-emerald-500/20">
-                                <i data-lucide="file-badge" class="w-4 h-4 text-emerald-400 mb-1.5"></i>
-                                <span class="block text-xs font-bold text-white leading-tight">Land Deeds &amp; Titles</span>
-                                <span class="block text-[10px] text-stone-400 mt-0.5">Verified Registry</span>
-                            </div>
-                            <div class="p-3 rounded-2xl bg-stone-900/80 border border-emerald-500/20">
-                                <i data-lucide="landmark" class="w-4 h-4 text-emerald-400 mb-1.5"></i>
-                                <span class="block text-xs font-bold text-white leading-tight">Bank Accounts</span>
-                                <span class="block text-[10px] text-stone-400 mt-0.5">Account Handover</span>
-                            </div>
-                            <div class="p-3 rounded-2xl bg-stone-900/80 border border-emerald-500/20">
-                                <i data-lucide="shield" class="w-4 h-4 text-emerald-400 mb-1.5"></i>
-                                <span class="block text-xs font-bold text-white leading-tight">Insurance Policies</span>
-                                <span class="block text-[10px] text-stone-400 mt-0.5">Claims Continuity</span>
-                            </div>
-                            <div class="p-3 rounded-2xl bg-stone-900/80 border border-emerald-500/20">
-                                <i data-lucide="heart" class="w-4 h-4 text-emerald-400 mb-1.5"></i>
-                                <span class="block text-xs font-bold text-white leading-tight">Family Moments</span>
-                                <span class="block text-[10px] text-stone-400 mt-0.5">Vaulted Media</span>
-                            </div>
-                        </div>
-
-                        <!-- CTA Actions -->
-                        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-2">
-                            <a 
-                                href="https://www.inheritancebox.com" 
-                                target="_blank" 
-                                rel="noopener noreferrer" 
-                                class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-brand-950 font-black text-xs shadow-lg shadow-emerald-950/40 transition transform hover:-translate-y-0.5"
-                            >
-                                <span>Access InheritanceBox Portal</span>
-                                <i data-lucide="external-link" class="w-4 h-4"></i>
-                            </a>
-                            <span class="text-[11px] text-stone-400 text-center sm:text-left flex items-center justify-center sm:justify-start gap-1.5">
-                                <i data-lucide="lock" class="w-3.5 h-3.5 text-emerald-400 shrink-0"></i>
-                                Direct end-to-end encrypted distribution.
-                            </span>
-                        </div>
-                    </div>
-                </div>
-                {% endif %}
-
-                <!-- Physical Hardware Products Section (Suppressed for Wellful Trace) -->
-                {% if products or category.pillar_type != 'DEPOSITORY' and category.slug != 'wellful-trace' and 'trace' not in category.slug and category.slug != 'wellful-data' and 'data' not in category.slug %}
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-5 mb-6 border-b border-stone-200">
-                    <div>
-                        <h2 class="text-lg font-bold text-stone-900">Available Products</h2>
-                        <span class="text-xs text-stone-500">{{ products|length }} active items in {{ category.name }}</span>
-                    </div>
-                    <div class="text-xs font-semibold text-stone-500 whitespace-nowrap">
-                        Prices in Ghanaian Cedis (GHS)
-                    </div>
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5 sm:gap-6">
-                    {% for product in products %}
-                    <div class="bg-stone-50 border border-stone-200 hover:border-emerald-500/60 hover:shadow-lg rounded-2xl p-5 flex flex-col justify-between transition-all duration-200 group">
-                        <div class="space-y-3.5">
-                            <!-- Product Image Viewport -->
-                            <a href="{% url 'catalog:product_detail' product.slug %}" class="block aspect-[4/3] rounded-xl bg-white border border-stone-200/80 p-3 overflow-hidden relative flex items-center justify-center shadow-inner">
-                                {% if product.image %}
-                                    <img 
-                                        src="{{ product.image.url }}" 
-                                        alt="{{ product.name }}" 
-                                        class="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300"
-                                    >
-                                {% else %}
-                                    <div class="w-12 h-12 rounded-2xl bg-stone-100 flex items-center justify-center text-stone-400 group-hover:scale-110 transition-transform">
-                                        <i data-lucide="{{ category.icon|default:'package' }}" class="w-6 h-6 text-emerald-600"></i>
-                                    </div>
-                                {% endif %}
-                            </a>
-
-                            <!-- Header tags -->
-                            <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] font-bold pt-1">
-                                <span class="text-stone-400 uppercase tracking-wider whitespace-nowrap">SKU: {{ product.sku }}</span>
-                                {% if product.stock_quantity > 0 %}
-                                    <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold whitespace-nowrap shrink-0">In Stock</span>
-                                {% else %}
-                                    <span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold whitespace-nowrap shrink-0">Backorder</span>
-                                {% endif %}
-                            </div>
-
-                            <!-- Product Name & Description -->
-                            <h3 class="text-base font-bold text-stone-900 leading-snug">
-                                <a href="{% url 'catalog:product_detail' product.slug %}" class="hover:text-emerald-700 transition">
-                                    {{ product.name }}
-                                </a>
-                            </h3>
-                            <p class="text-xs text-stone-600 line-clamp-2 leading-relaxed">
-                                {{ product.description }}
-                            </p>
-                        </div>
-
-                        <!-- Price and Action -->
-                        <div class="pt-4 mt-4 border-t border-stone-200/80 flex items-center justify-between gap-3">
-                            <div class="min-w-0">
-                                <span class="text-[10px] font-bold uppercase tracking-wider text-stone-400 block">Price</span>
-                                <span class="text-lg font-black text-brand-950 whitespace-nowrap">GHS {{ product.price_ghs }}</span>
-                            </div>
-                            <a 
-                                href="{% url 'catalog:product_detail' product.slug %}" 
-                                class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-brand-900 hover:bg-emerald-800 text-white text-xs font-bold transition shadow-sm whitespace-nowrap shrink-0"
-                            >
-                                <span>View Specs</span>
-                                <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
-                            </a>
-                        </div>
-                    </div>
-                    {% empty %}
-                    <div class="col-span-full py-16 px-6 text-center bg-stone-50 rounded-3xl border border-dashed border-stone-300">
-                        <div class="w-14 h-14 rounded-2xl bg-stone-200/60 flex items-center justify-center mx-auto mb-4 text-stone-400">
-                            <i data-lucide="package" class="w-7 h-7"></i>
-                        </div>
-                        <h3 class="text-base font-bold text-stone-800 mb-1">No Products Currently Available</h3>
-                        <p class="text-xs text-stone-500 max-w-md mx-auto">
-                            New items are arriving soon in {{ category.name }}. Check back shortly.
-                        </p>
-                    </div>
-                    {% endfor %}
-                </div>
-                {% endif %}
-
-            </main>
-
+                <h2 class="text-2xl sm:text-3xl font-black text-brand-950 tracking-tight">
+                    {{ category.name }}
+                </h2>
+                <p class="text-sm sm:text-base text-stone-600 leading-relaxed">
+                    {{ category.description }}
+                </p>
+            </div>
         </div>
+
+        <!-- Care Pillars Switcher -->
+        <div class="bg-stone-50 border border-stone-200/80 rounded-3xl p-5 sm:p-6 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-stone-200">
+                <h3 class="text-xs font-black uppercase tracking-wider text-stone-500">
+                    All {{ all_categories|length }} Care Pillars
+                </h3>
+                <a href="{% url 'catalog:product_list' %}" class="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 hover:text-emerald-900 transition">
+                    <i data-lucide="grid" class="w-3.5 h-3.5"></i>
+                    <span>View Full Catalog</span>
+                </a>
+            </div>
+            <nav class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
+                {% for cat in all_categories %}
+                <a
+                    href="{% url 'catalog:category_detail' cat.slug %}"
+                    class="flex items-center justify-between px-4 py-3 rounded-xl text-xs font-bold border transition {% if cat.slug == category.slug %}bg-brand-900 text-white border-brand-900 shadow-sm{% else %}bg-white text-stone-700 border-stone-200 hover:border-emerald-400 hover:text-emerald-900{% endif %}"
+                >
+                    <span class="truncate pr-2">{{ cat.name }}</span>
+                    <i data-lucide="chevron-right" class="w-3.5 h-3.5 shrink-0 opacity-70"></i>
+                </a>
+                {% endfor %}
+            </nav>
+        </div>
+
     </div>
 </section>
 {% endblock %}

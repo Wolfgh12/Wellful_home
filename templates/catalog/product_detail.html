@@ -25,7 +25,7 @@
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-12 items-start">
 
             <!-- Left Column: Imagery Viewport with Click-to-Enlarge -->
-            <div class="lg:col-span-6 space-y-4 sm:space-y-6 min-w-0">
+            <div class="lg:col-span-6 lg:sticky lg:top-24 space-y-4 sm:space-y-6 min-w-0">
                 {% if pack_3d %}
                 <!-- Photos / Interactive 3D Pack Toggle -->
                 <div class="grid grid-cols-2 sm:inline-flex w-full sm:w-auto items-center gap-1 p-1 rounded-2xl bg-stone-100 border border-stone-200/90 shadow-xs" role="tablist" aria-label="Product display mode">
@@ -174,6 +174,93 @@
                     </div>
                 </div>
 
+                <!-- Quantity Selector & Add to Basket -->
+                <div
+                    id="addToCartBox"
+                    data-add-url="{% url 'catalog:cart_add' product_id=product.id %}"
+                    data-unit-price="{{ product.price_ghs }}"
+                    class="p-4 sm:p-5 rounded-2xl bg-emerald-50/70 border border-emerald-200/90 space-y-3"
+                >
+                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                        <div class="inline-flex items-center justify-between sm:justify-start rounded-xl bg-white border border-stone-300 p-1 shrink-0">
+                            <button
+                                type="button"
+                                id="btnAddQtyMinus"
+                                class="w-10 h-10 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-900 font-black text-lg flex items-center justify-center transition"
+                                aria-label="Decrease quantity"
+                            >&minus;</button>
+                            <input
+                                type="number"
+                                id="inputAddQty"
+                                value="1"
+                                min="1"
+                                max="999"
+                                inputmode="numeric"
+                                class="w-16 text-center text-base font-black text-stone-950 bg-transparent border-0 focus:outline-none focus:ring-0"
+                                aria-label="Quantity to add"
+                            >
+                            <button
+                                type="button"
+                                id="btnAddQtyPlus"
+                                class="w-10 h-10 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-900 font-black text-lg flex items-center justify-center transition"
+                                aria-label="Increase quantity"
+                            >+</button>
+                        </div>
+
+                        <button
+                            type="button"
+                            id="btnAddToCart"
+                            class="flex-1 min-h-[48px] px-5 py-3 rounded-xl bg-emerald-700 hover:bg-emerald-600 disabled:opacity-60 text-white font-black text-xs sm:text-sm shadow-md shadow-emerald-900/15 transition flex items-center justify-center gap-2"
+                        >
+                            <i data-lucide="shopping-bag" class="w-4 h-4 shrink-0"></i>
+                            <span id="btnAddToCartText">Add to Basket &bull; GHS {{ product.price_ghs }}</span>
+                        </button>
+                    </div>
+                    <p id="cartFeedbackMsg" class="hidden text-xs font-bold"></p>
+                </div>
+
+                <!-- Live Editable Mini-Cart (Your Order Basket) -->
+                <div
+                    id="miniCartPanel"
+                    data-clear-url="{% url 'catalog:cart_clear' %}"
+                    class="rounded-2xl sm:rounded-3xl bg-white border-2 border-stone-200 shadow-sm overflow-hidden"
+                    aria-live="polite"
+                >
+                    <div class="px-4 sm:px-5 py-3.5 bg-stone-50 border-b border-stone-200 flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center shrink-0">
+                                <i data-lucide="shopping-cart" class="w-4 h-4"></i>
+                            </span>
+                            <div class="min-w-0">
+                                <h2 class="text-sm font-black text-stone-950 leading-tight">Your Order Basket</h2>
+                                <span id="miniCartCountText" class="text-[11px] font-semibold text-stone-500">0 items selected</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <span id="miniCartHeaderTotal" class="text-sm font-black text-emerald-800 whitespace-nowrap">GHS 0.00</span>
+                            <button
+                                type="button"
+                                id="btnClearCart"
+                                class="hidden items-center justify-center w-8 h-8 rounded-xl bg-white hover:bg-red-50 border border-stone-200 hover:border-red-300 text-stone-500 hover:text-red-600 font-black text-base leading-none transition disabled:opacity-50"
+                                title="Cancel all selected products"
+                                aria-label="Cancel all selected products"
+                            >&times;</button>
+                        </div>
+                    </div>
+
+                    <div id="miniCartItems" class="divide-y divide-stone-100 max-h-80 overflow-y-auto"></div>
+
+                    <div id="miniCartEmpty" class="px-5 py-6 text-center space-y-1">
+                        <p class="text-xs font-bold text-stone-700">Your basket is empty.</p>
+                        <p class="text-[11px] text-stone-500">Pick a quantity above and tap <strong>Add to Basket</strong>. You can mix sizes (M, L, XL) across products and send one WhatsApp order.</p>
+                    </div>
+
+                    <div id="miniCartFooter" class="hidden px-4 sm:px-5 py-3.5 bg-emerald-50/60 border-t border-emerald-200/80 flex items-center justify-between gap-3">
+                        <span class="text-xs font-bold text-stone-600">Basket Total (Server Verified)</span>
+                        <span id="miniCartFooterTotal" class="text-base sm:text-lg font-black text-brand-950 whitespace-nowrap">GHS 0.00</span>
+                    </div>
+                </div>
+
                 <!-- Description -->
                 <div class="space-y-3">
                     <h3 class="text-xs font-black uppercase tracking-wider text-stone-400">Description &amp; Usage</h3>
@@ -217,8 +304,16 @@
                         </span>
                     </div>
 
-                    <form method="post" action="{% url 'catalog:quick_order_checkout' product_id=product.id %}" class="space-y-4">
+                    <form
+                        id="quickOrderForm"
+                        method="post"
+                        action="{% url 'catalog:quick_order_checkout' product_id=product.id %}"
+                        data-quick-url="{% url 'catalog:quick_order_checkout' product_id=product.id %}"
+                        data-cart-url="{% url 'catalog:cart_checkout' %}"
+                        class="space-y-4"
+                    >
                         {% csrf_token %}
+                        <input type="hidden" name="next" value="{{ request.path }}">
                         {{ order_form.google_maps_url }}
 
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
@@ -234,8 +329,8 @@
                                 {{ order_form.customer_phone }}
                             </div>
 
-                            <!-- Quantity Selector -->
-                            <div class="space-y-1">
+                            <!-- Quantity Selector (shown only when basket is empty) -->
+                            <div id="singleQtyFieldWrapper" class="space-y-1">
                                 <label class="text-[11px] font-bold text-stone-300 block">Quantity Units</label>
                                 {{ order_form.quantity }}
                             </div>
@@ -281,7 +376,7 @@
                                 class="flex-1 py-3.5 px-6 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-brand-950 font-black text-xs shadow-lg shadow-emerald-950/60 transition transform hover:-translate-y-0.5 flex items-center justify-center gap-2"
                             >
                                 <i data-lucide="message-square" class="w-4 h-4"></i>
-                                <span>Submit &amp; Open in WhatsApp</span>
+                                <span id="quickOrderSubmitLabel">Submit &amp; Open in WhatsApp</span>
                             </button>
 
                             <a 
@@ -495,6 +590,475 @@
     });
 </script>
 {% endif %}
+
+<!-- Clear Order Basket Confirmation Modal -->
+<div
+    id="clearCartModal"
+    class="fixed inset-0 z-[70] hidden items-center justify-center p-4 bg-brand-950/65 backdrop-blur-md opacity-0 transition-opacity duration-200"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="clearCartModalTitle"
+    aria-describedby="clearCartModalDesc"
+    aria-hidden="true"
+>
+    <div
+        id="clearCartModalCard"
+        class="w-full max-w-md bg-white rounded-3xl shadow-[0_28px_70px_-15px_rgba(2,44,34,0.45)] border border-emerald-200/80 overflow-hidden transform scale-95 translate-y-2 transition-all duration-200"
+    >
+        <!-- Branded Header -->
+        <div class="px-5 py-4 bg-gradient-to-r from-brand-950 via-emerald-900 to-teal-900 text-white flex items-center justify-between gap-3 border-b border-emerald-800/80">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-9 h-9 rounded-xl bg-white/10 border border-emerald-300/25 flex items-center justify-center text-emerald-300 shrink-0">
+                    <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+                </div>
+                <div class="min-w-0">
+                    <span class="block text-[10px] font-black uppercase tracking-[0.18em] text-emerald-300/90 leading-none">Wellful Home</span>
+                    <h3 id="clearCartModalTitle" class="text-sm font-black text-white leading-tight mt-1">Clear Order Basket</h3>
+                </div>
+            </div>
+            <button
+                type="button"
+                id="btnCloseClearModal"
+                class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-emerald-100 hover:text-white flex items-center justify-center transition disabled:opacity-40 shrink-0 focus:outline-none"
+                aria-label="Close confirmation modal"
+            >
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+        </div>
+
+        <!-- Body -->
+        <div class="p-5 sm:p-6 space-y-4">
+            <div class="space-y-1.5">
+                <p id="clearCartModalDesc" class="text-sm font-bold text-stone-900 leading-snug">
+                    Remove all selected products from your basket?
+                </p>
+                <p class="text-xs text-stone-500 leading-relaxed">
+                    Your current selection will be cleared. You can add any item back anytime.
+                </p>
+            </div>
+
+            <!-- Live Basket Snapshot -->
+            <div class="flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-stone-50 border border-stone-200/90">
+                <div class="min-w-0">
+                    <span class="block text-[10px] font-bold uppercase tracking-wider text-stone-400">Current Basket</span>
+                    <span id="clearCartModalCount" class="text-xs font-extrabold text-stone-800 block mt-0.5">0 units selected</span>
+                </div>
+                <div class="text-right shrink-0">
+                    <span class="block text-[10px] font-bold uppercase tracking-wider text-stone-400">Subtotal</span>
+                    <span id="clearCartModalTotal" class="text-sm font-black text-brand-950 block mt-0.5 whitespace-nowrap">GHS 0.00</span>
+                </div>
+            </div>
+
+            <!-- Inline Error (Shown Only If Request Fails) -->
+            <p id="clearCartModalError" class="hidden text-xs font-bold text-red-700 bg-red-50 border border-red-200 rounded-xl px-3.5 py-2.5"></p>
+        </div>
+
+        <!-- Footer Actions -->
+        <div class="px-5 py-4 bg-stone-50/80 border-t border-stone-200/80 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2.5">
+            <button
+                type="button"
+                id="btnCancelClearModal"
+                class="flex-1 sm:flex-initial min-h-[42px] px-5 py-2.5 rounded-xl bg-white hover:bg-stone-100 border border-stone-300 text-stone-800 font-bold text-xs transition disabled:opacity-50"
+            >
+                Keep Basket
+            </button>
+            <button
+                type="button"
+                id="btnConfirmClearModal"
+                class="flex-1 sm:flex-initial min-h-[42px] px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-black text-xs shadow-md shadow-red-950/15 transition inline-flex items-center justify-center gap-1.5 disabled:opacity-60"
+            >
+                <i data-lucide="trash-2" class="w-3.5 h-3.5 shrink-0"></i>
+                <span id="btnConfirmClearLabel">Yes, Clear Basket</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+{{ cart_data|json_script:"wf-cart-initial" }}
+<script>
+    (function () {
+        const initNode = document.getElementById('wf-cart-initial');
+        const addBox = document.getElementById('addToCartBox');
+        const miniCartPanel = document.getElementById('miniCartPanel');
+        const btnClearCart = document.getElementById('btnClearCart');
+        const itemsWrap = document.getElementById('miniCartItems');
+        const emptyBox = document.getElementById('miniCartEmpty');
+        const footerBox = document.getElementById('miniCartFooter');
+        const countText = document.getElementById('miniCartCountText');
+        const headerTotal = document.getElementById('miniCartHeaderTotal');
+        const footerTotal = document.getElementById('miniCartFooterTotal');
+        const feedback = document.getElementById('cartFeedbackMsg');
+
+        const qtyInput = document.getElementById('inputAddQty');
+        const btnMinus = document.getElementById('btnAddQtyMinus');
+        const btnPlus = document.getElementById('btnAddQtyPlus');
+        const btnAdd = document.getElementById('btnAddToCart');
+        const btnAddText = document.getElementById('btnAddToCartText');
+
+        const orderForm = document.getElementById('quickOrderForm');
+        const singleQtyWrap = document.getElementById('singleQtyFieldWrapper');
+        const submitLabel = document.getElementById('quickOrderSubmitLabel');
+
+        if (!initNode || !addBox || !itemsWrap) return;
+
+        const unitPrice = parseFloat(addBox.dataset.unitPrice || '0') || 0;
+        let currentCart = JSON.parse(initNode.textContent);
+        let feedbackTimer = null;
+
+        function getCsrfToken() {
+            const input = document.querySelector('#quickOrderForm input[name="csrfmiddlewaretoken"]')
+                || document.querySelector('input[name="csrfmiddlewaretoken"]');
+            return input ? input.value : '';
+        }
+
+        function formatGhs(amount) {
+            return Number(amount).toLocaleString('en-US', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2,
+            });
+        }
+
+        function clampQty(val) {
+            const n = parseInt(val, 10);
+            if (Number.isNaN(n) || n < 1) return 1;
+            return Math.min(999, n);
+        }
+
+        function syncAddButtonLabel() {
+            const qty = clampQty(qtyInput.value);
+            qtyInput.value = qty;
+            btnAddText.textContent = `Add to Basket \u2022 GHS ${formatGhs(unitPrice * qty)}`;
+        }
+
+        function showFeedback(message, isError) {
+            clearTimeout(feedbackTimer);
+            feedback.textContent = message;
+            feedback.className = isError
+                ? 'text-xs font-bold text-red-700'
+                : 'text-xs font-bold text-emerald-800';
+            feedbackTimer = setTimeout(() => {
+                feedback.className = 'hidden text-xs font-bold';
+            }, 3500);
+        }
+
+        async function postCart(url, quantity) {
+            const fd = new FormData();
+            if (quantity !== undefined) fd.append('quantity', String(quantity));
+            const res = await fetch(url, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': getCsrfToken(),
+                    'X-Requested-With': 'XMLHttpRequest',
+                },
+                body: fd,
+                credentials: 'same-origin',
+            });
+            const data = await res.json().catch(() => ({ ok: false, error: 'Unexpected server response.' }));
+            if (!res.ok || !data.ok) {
+                throw new Error(data.error || 'Could not update basket.');
+            }
+            return data;
+        }
+
+        function buildCartRow(item) {
+            const row = document.createElement('div');
+            row.className = 'p-3.5 sm:p-4 flex items-start gap-3';
+
+            const thumbLink = document.createElement('a');
+            thumbLink.href = item.url;
+            thumbLink.className = 'w-14 h-14 rounded-xl bg-stone-50 border border-stone-200 p-1 flex items-center justify-center shrink-0 overflow-hidden';
+            if (item.image_url) {
+                const img = document.createElement('img');
+                img.src = item.image_url;
+                img.alt = item.name;
+                img.className = 'w-full h-full object-contain';
+                thumbLink.appendChild(img);
+            } else {
+                const ph = document.createElement('span');
+                ph.className = 'text-[10px] font-black text-stone-400';
+                ph.textContent = 'ITEM';
+                thumbLink.appendChild(ph);
+            }
+
+            const body = document.createElement('div');
+            body.className = 'flex-1 min-w-0 space-y-2';
+
+            const top = document.createElement('div');
+            top.className = 'flex items-start justify-between gap-2';
+
+            const info = document.createElement('div');
+            info.className = 'min-w-0';
+
+            const nameLink = document.createElement('a');
+            nameLink.href = item.url;
+            nameLink.className = 'text-xs font-bold text-stone-900 hover:text-emerald-700 leading-snug block truncate';
+            nameLink.textContent = item.name;
+
+            const meta = document.createElement('span');
+            meta.className = 'text-[11px] font-semibold text-stone-500 block';
+            meta.textContent = `GHS ${item.unit_price_display} each`;
+
+            info.append(nameLink, meta);
+
+            const removeBtn = document.createElement('button');
+            removeBtn.type = 'button';
+            removeBtn.className = 'text-stone-400 hover:text-red-600 p-1 rounded-lg text-sm font-black leading-none shrink-0 transition';
+            removeBtn.setAttribute('aria-label', `Remove ${item.name}`);
+            removeBtn.title = 'Remove item';
+            removeBtn.textContent = '\u00D7';
+            removeBtn.addEventListener('click', async () => {
+                removeBtn.disabled = true;
+                try {
+                    const data = await postCart(item.remove_url);
+                    renderCart(data.cart);
+                } catch (err) {
+                    showFeedback(err.message, true);
+                    removeBtn.disabled = false;
+                }
+            });
+
+            top.append(info, removeBtn);
+
+            const bottom = document.createElement('div');
+            bottom.className = 'flex items-center justify-between gap-2';
+
+            const stepper = document.createElement('div');
+            stepper.className = 'inline-flex items-center rounded-lg bg-stone-100 border border-stone-200 p-0.5';
+
+            const decBtn = document.createElement('button');
+            decBtn.type = 'button';
+            decBtn.className = 'w-7 h-7 rounded-md hover:bg-white text-stone-900 font-black text-sm flex items-center justify-center transition';
+            decBtn.setAttribute('aria-label', `Decrease ${item.name} quantity`);
+            decBtn.textContent = '\u2212';
+
+            const rowInput = document.createElement('input');
+            rowInput.type = 'number';
+            rowInput.min = '1';
+            rowInput.max = '999';
+            rowInput.inputMode = 'numeric';
+            rowInput.value = item.quantity;
+            rowInput.className = 'w-11 text-center text-xs font-black text-stone-950 bg-transparent border-0 focus:outline-none';
+            rowInput.setAttribute('aria-label', `${item.name} quantity`);
+
+            const incBtn = document.createElement('button');
+            incBtn.type = 'button';
+            incBtn.className = 'w-7 h-7 rounded-md hover:bg-white text-stone-900 font-black text-sm flex items-center justify-center transition';
+            incBtn.setAttribute('aria-label', `Increase ${item.name} quantity`);
+            incBtn.textContent = '+';
+
+            async function applyRowQty(nextQty) {
+                decBtn.disabled = true;
+                incBtn.disabled = true;
+                rowInput.disabled = true;
+                try {
+                    const data = await postCart(item.update_url, nextQty);
+                    renderCart(data.cart);
+                } catch (err) {
+                    showFeedback(err.message, true);
+                    renderCart(currentCart);
+                }
+            }
+
+            decBtn.addEventListener('click', () => applyRowQty(item.quantity - 1));
+            incBtn.addEventListener('click', () => applyRowQty(Math.min(999, item.quantity + 1)));
+            rowInput.addEventListener('change', () => applyRowQty(clampQty(rowInput.value)));
+
+            stepper.append(decBtn, rowInput, incBtn);
+
+            const lineTotal = document.createElement('span');
+            lineTotal.className = 'text-xs font-black text-brand-950 whitespace-nowrap';
+            lineTotal.textContent = `GHS ${item.line_total_display}`;
+
+            bottom.append(stepper, lineTotal);
+            body.append(top, bottom);
+            row.append(thumbLink, body);
+            return row;
+        }
+
+        function renderCart(cart) {
+            currentCart = cart;
+            itemsWrap.textContent = '';
+
+            const hasItems = cart.items && cart.items.length > 0;
+            const totalUnits = cart.total_qty || 0;
+            countText.textContent = totalUnits === 1 ? '1 unit selected' : `${totalUnits} units selected`;
+            headerTotal.textContent = `GHS ${cart.subtotal_display}`;
+            footerTotal.textContent = `GHS ${cart.subtotal_display}`;
+
+            if (btnClearCart) {
+                btnClearCart.classList.toggle('hidden', !hasItems);
+                btnClearCart.classList.toggle('inline-flex', hasItems);
+                btnClearCart.disabled = false;
+            }
+
+            if (hasItems) {
+                emptyBox.classList.add('hidden');
+                footerBox.classList.remove('hidden');
+                cart.items.forEach((item) => itemsWrap.appendChild(buildCartRow(item)));
+
+                if (orderForm) orderForm.action = orderForm.dataset.cartUrl;
+                if (singleQtyWrap) singleQtyWrap.classList.add('hidden');
+                if (submitLabel) {
+                    submitLabel.textContent = `Order ${totalUnits} ${totalUnits === 1 ? 'Unit' : 'Units'} (GHS ${cart.subtotal_display}) on WhatsApp`;
+                }
+            } else {
+                emptyBox.classList.remove('hidden');
+                footerBox.classList.add('hidden');
+
+                if (orderForm) orderForm.action = orderForm.dataset.quickUrl;
+                if (singleQtyWrap) singleQtyWrap.classList.remove('hidden');
+                if (submitLabel) submitLabel.textContent = 'Submit & Open in WhatsApp';
+            }
+        }
+
+        btnMinus.addEventListener('click', () => {
+            qtyInput.value = Math.max(1, clampQty(qtyInput.value) - 1);
+            syncAddButtonLabel();
+        });
+        btnPlus.addEventListener('click', () => {
+            qtyInput.value = Math.min(999, clampQty(qtyInput.value) + 1);
+            syncAddButtonLabel();
+        });
+        qtyInput.addEventListener('input', syncAddButtonLabel);
+
+        btnAdd.addEventListener('click', async () => {
+            const qty = clampQty(qtyInput.value);
+            btnAdd.disabled = true;
+            try {
+                const data = await postCart(addBox.dataset.addUrl, qty);
+                renderCart(data.cart);
+                showFeedback(data.message || 'Added to your basket.', false);
+                qtyInput.value = 1;
+                syncAddButtonLabel();
+            } catch (err) {
+                showFeedback(err.message, true);
+            } finally {
+                btnAdd.disabled = false;
+            }
+        });
+
+        const clearModal = document.getElementById('clearCartModal');
+        const clearModalCard = document.getElementById('clearCartModalCard');
+        const clearModalCount = document.getElementById('clearCartModalCount');
+        const clearModalTotal = document.getElementById('clearCartModalTotal');
+        const clearModalError = document.getElementById('clearCartModalError');
+        const btnCloseClearModal = document.getElementById('btnCloseClearModal');
+        const btnCancelClearModal = document.getElementById('btnCancelClearModal');
+        const btnConfirmClearModal = document.getElementById('btnConfirmClearModal');
+        const btnConfirmClearLabel = document.getElementById('btnConfirmClearLabel');
+
+        let clearModalOpen = false;
+        let clearInFlight = false;
+        let clearCloseTimer = null;
+
+        function setClearBusy(busy) {
+            clearInFlight = busy;
+            if (btnCloseClearModal) btnCloseClearModal.disabled = busy;
+            if (btnCancelClearModal) btnCancelClearModal.disabled = busy;
+            if (btnConfirmClearModal) btnConfirmClearModal.disabled = busy;
+            if (btnClearCart) btnClearCart.disabled = busy;
+            if (btnConfirmClearLabel) {
+                btnConfirmClearLabel.textContent = busy ? 'Clearing…' : 'Yes, Clear Basket';
+            }
+        }
+
+        function openClearModal() {
+            if (!clearModal || !clearModalCard || clearModalOpen) return;
+            clearTimeout(clearCloseTimer);
+
+            const totalUnits = (currentCart && currentCart.total_qty) || 0;
+            if (clearModalCount) {
+                clearModalCount.textContent = totalUnits === 1 ? '1 unit selected' : `${totalUnits} units selected`;
+            }
+            if (clearModalTotal) {
+                clearModalTotal.textContent = `GHS ${(currentCart && currentCart.subtotal_display) || '0.00'}`;
+            }
+            if (clearModalError) {
+                clearModalError.textContent = '';
+                clearModalError.classList.add('hidden');
+            }
+            setClearBusy(false);
+
+            clearModalOpen = true;
+            clearModal.classList.remove('hidden');
+            clearModal.classList.add('flex');
+            clearModal.setAttribute('aria-hidden', 'false');
+            document.body.classList.add('overflow-hidden');
+
+            if (window.lucide) lucide.createIcons();
+
+            requestAnimationFrame(() => {
+                clearModal.classList.remove('opacity-0');
+                clearModalCard.classList.remove('scale-95', 'translate-y-2');
+            });
+
+            if (btnCancelClearModal) btnCancelClearModal.focus();
+        }
+
+        function closeClearModal(wasCleared) {
+            if (!clearModal || !clearModalCard || !clearModalOpen || clearInFlight) return;
+            clearModalOpen = false;
+            clearModal.classList.add('opacity-0');
+            clearModalCard.classList.add('scale-95', 'translate-y-2');
+            clearModal.setAttribute('aria-hidden', 'true');
+
+            clearCloseTimer = setTimeout(() => {
+                clearModal.classList.add('hidden');
+                clearModal.classList.remove('flex');
+                document.body.classList.remove('overflow-hidden');
+                if (wasCleared && btnAdd) {
+                    btnAdd.focus();
+                } else if (btnClearCart && !btnClearCart.classList.contains('hidden')) {
+                    btnClearCart.focus();
+                }
+            }, 200);
+        }
+
+        if (btnClearCart && miniCartPanel && miniCartPanel.dataset.clearUrl) {
+            btnClearCart.addEventListener('click', openClearModal);
+        }
+        if (btnCloseClearModal) {
+            btnCloseClearModal.addEventListener('click', () => closeClearModal(false));
+        }
+        if (btnCancelClearModal) {
+            btnCancelClearModal.addEventListener('click', () => closeClearModal(false));
+        }
+        if (clearModal) {
+            clearModal.addEventListener('click', (e) => {
+                if (e.target === clearModal) closeClearModal(false);
+            });
+        }
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && clearModalOpen) closeClearModal(false);
+        });
+        if (btnConfirmClearModal && miniCartPanel && miniCartPanel.dataset.clearUrl) {
+            btnConfirmClearModal.addEventListener('click', async () => {
+                if (clearInFlight) return;
+                if (clearModalError) {
+                    clearModalError.textContent = '';
+                    clearModalError.classList.add('hidden');
+                }
+                setClearBusy(true);
+                try {
+                    const data = await postCart(miniCartPanel.dataset.clearUrl);
+                    renderCart(data.cart);
+                    setClearBusy(false);
+                    closeClearModal(true);
+                    showFeedback(data.message || 'All selected products have been removed.', false);
+                } catch (err) {
+                    setClearBusy(false);
+                    if (clearModalError) {
+                        clearModalError.textContent = err.message || 'Could not clear basket. Please try again.';
+                        clearModalError.classList.remove('hidden');
+                    }
+                }
+            });
+        }
+
+        syncAddButtonLabel();
+        renderCart(currentCart);
+    })();
+</script>
 
 {% if pack_3d %}
 {{ pack_3d|json_script:"pack3d-config" }}

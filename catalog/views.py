@@ -1,3 +1,4 @@
+from decimal import Decimal
 from io import BytesIO
 import re
 from urllib.parse import quote, urlparse
@@ -20,10 +21,10 @@ from django.shortcuts import render, get_object_or_404, redirect
 from django.templatetags.static import static
 from django.urls import reverse
 from django.utils.http import url_has_allowed_host_and_scheme
-from django.utils.http import url_has_allowed_host_and_scheme
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.views.decorators.http import require_GET, require_POST
 from django.contrib import messages
+from django.db import transaction
 from django.db.models import ProtectedError, Case, When, Value, IntegerField, Q
 from django.db.models.functions import Lower
 from .models import Category, Product, ProductImage, Order, OrderItem
@@ -178,6 +179,7 @@ def product_detail(request, slug):
         'related_products': related_products,
         'order_form': order_form,
         'pack_3d': _get_product_3d_config(product),
+        'cart_data': _build_cart_payload(request),
     }
     return render(request, 'catalog/product_detail.html', context)
 
@@ -327,6 +329,315 @@ def quick_order_checkout(request, product_id):
 
     messages.error(request, "Please verify your delivery details and submit again.")
     return redirect('catalog:product_detail', slug=product.slug)
+
+
+# -----------------------------------------
+# Session-Backed Mini-Cart (Server-Priced & CSRF/Rate-Limit Hardened)
+# -----------------------------------------
+
+CART_SESSION_KEY = 'wellful_cart'
+CART_MAX_ITEMS = 25
+CART_MAX_QTY_PER_ITEM = 999
+ALLOWED_MAPS_PREFIXES = (
+    'https://maps.google.com/',
+    'https://www.google.com/maps/',
+)
+
+
+def _clean_single_line(value):
+    return re.sub(r'[\r\n]+', ' ', str(value or '')).strip()
+
+
+def _sanitize_maps_url(raw_url):
+    cleaned = _clean_single_line(raw_url)
+    if cleaned and cleaned.startswith(ALLOWED_MAPS_PREFIXES):
+        return cleaned
+    return ''
+
+
+def _cart_json_response(payload, status=200):
+    response = JsonResponse(payload, status=status)
+    response['X-Content-Type-Options'] = 'nosniff'
+    response['Cache-Control'] = 'no-store'
+    return response
+
+
+def _get_sanitized_cart_dict(request):
+    raw = request.session.get(CART_SESSION_KEY, {})
+    if not isinstance(raw, dict):
+        return {}
+    cleaned = {}
+    for k, v in raw.items():
+        if len(cleaned) >= CART_MAX_ITEMS:
+            break
+        if str(k).isdigit():
+            try:
+                qty = int(v)
+            except (TypeError, ValueError):
+                continue
+            if 1 <= qty <= CART_MAX_QTY_PER_ITEM:
+                cleaned[str(int(k))] = qty
+    return cleaned
+
+
+def _build_cart_payload(request):
+    is_staff_user = request.user.is_authenticated and (request.user.is_staff or request.user.is_superuser)
+    cart_dict = _get_sanitized_cart_dict(request)
+    if not cart_dict:
+        return {
+            'items': [],
+            'item_count': 0,
+            'total_qty': 0,
+            'subtotal_ghs': '0.00',
+            'subtotal_display': '0.00',
+        }
+
+    product_ids = [int(pid) for pid in cart_dict.keys()]
+    qs = Product.objects.filter(id__in=product_ids, is_active=True).select_related('category')
+    if not is_staff_user:
+        qs = qs.exclude(category__availability_status=Category.AvailabilityStatus.COMING_SOON)
+    products_map = {str(p.id): p for p in qs}
+
+    items = []
+    subtotal = Decimal('0.00')
+    total_qty = 0
+    pruned = False
+
+    for pid_str, qty in cart_dict.items():
+        prod = products_map.get(pid_str)
+        if not prod:
+            pruned = True
+            continue
+        unit_price = prod.price_ghs
+        line_total = unit_price * qty
+        subtotal += line_total
+        total_qty += qty
+        items.append({
+            'id': prod.id,
+            'name': prod.name,
+            'sku': prod.sku,
+            'url': reverse('catalog:product_detail', kwargs={'slug': prod.slug}),
+            'update_url': reverse('catalog:cart_update', kwargs={'product_id': prod.id}),
+            'remove_url': reverse('catalog:cart_remove', kwargs={'product_id': prod.id}),
+            'image_url': prod.image.url if prod.image else '',
+            'unit_price_ghs': f"{unit_price:.2f}",
+            'unit_price_display': f"{unit_price:,.2f}",
+            'quantity': qty,
+            'line_total_ghs': f"{line_total:.2f}",
+            'line_total_display': f"{line_total:,.2f}",
+            'in_stock': prod.stock_quantity > 0,
+        })
+
+    if pruned:
+        request.session[CART_SESSION_KEY] = {str(item['id']): item['quantity'] for item in items}
+        request.session.modified = True
+
+    return {
+        'items': items,
+        'item_count': len(items),
+        'total_qty': total_qty,
+        'subtotal_ghs': f"{subtotal:.2f}",
+        'subtotal_display': f"{subtotal:,.2f}",
+    }
+
+
+def _safe_cart_redirect(request, fallback='catalog:product_list'):
+    next_url = request.POST.get('next') or request.META.get('HTTP_REFERER')
+    if next_url and url_has_allowed_host_and_scheme(
+        url=next_url,
+        allowed_hosts={request.get_host()},
+        require_https=request.is_secure(),
+    ):
+        return redirect(next_url)
+    return redirect(fallback)
+
+
+@require_GET
+def cart_detail_api(request):
+    return _cart_json_response({'ok': True, 'cart': _build_cart_payload(request)})
+
+
+@require_POST
+def cart_add(request, product_id):
+    if not _check_scan_rate_limit(request, bucket="cart_write", limit=90):
+        return _cart_json_response({'ok': False, 'error': 'Too many updates. Please wait a moment.'}, status=429)
+
+    product = get_object_or_404(Product.objects.select_related('category'), id=product_id, is_active=True)
+    is_staff_user = request.user.is_authenticated and (request.user.is_staff or request.user.is_superuser)
+    if product.category.is_locked and not is_staff_user:
+        return _cart_json_response({'ok': False, 'error': f"{product.category.name} is currently Coming Soon."}, status=403)
+
+    try:
+        qty = int(request.POST.get('quantity', 1))
+    except (TypeError, ValueError):
+        return _cart_json_response({'ok': False, 'error': 'Enter a valid whole number quantity.'}, status=400)
+
+    if qty < 1 or qty > CART_MAX_QTY_PER_ITEM:
+        return _cart_json_response({'ok': False, 'error': f'Quantity must be between 1 and {CART_MAX_QTY_PER_ITEM}.'}, status=400)
+
+    cart = _get_sanitized_cart_dict(request)
+    pid_str = str(product.id)
+    if pid_str not in cart and len(cart) >= CART_MAX_ITEMS:
+        return _cart_json_response({'ok': False, 'error': f'Your basket is limited to {CART_MAX_ITEMS} different products.'}, status=400)
+
+    cart[pid_str] = min(cart.get(pid_str, 0) + qty, CART_MAX_QTY_PER_ITEM)
+    request.session[CART_SESSION_KEY] = cart
+    request.session.modified = True
+
+    return _cart_json_response({
+        'ok': True,
+        'message': f"Added {qty} × {product.name} to your basket.",
+        'cart': _build_cart_payload(request),
+    })
+
+
+@require_POST
+def cart_update(request, product_id):
+    if not _check_scan_rate_limit(request, bucket="cart_write", limit=90):
+        return _cart_json_response({'ok': False, 'error': 'Too many updates. Please wait a moment.'}, status=429)
+
+    try:
+        qty = int(request.POST.get('quantity', 1))
+    except (TypeError, ValueError):
+        return _cart_json_response({'ok': False, 'error': 'Enter a valid whole number quantity.'}, status=400)
+
+    cart = _get_sanitized_cart_dict(request)
+    pid_str = str(product_id)
+
+    if qty <= 0:
+        cart.pop(pid_str, None)
+    else:
+        product = get_object_or_404(Product.objects.select_related('category'), id=product_id, is_active=True)
+        is_staff_user = request.user.is_authenticated and (request.user.is_staff or request.user.is_superuser)
+        if product.category.is_locked and not is_staff_user:
+            return _cart_json_response({'ok': False, 'error': f"{product.category.name} is currently Coming Soon."}, status=403)
+        cart[pid_str] = min(qty, CART_MAX_QTY_PER_ITEM)
+
+    request.session[CART_SESSION_KEY] = cart
+    request.session.modified = True
+    return _cart_json_response({'ok': True, 'cart': _build_cart_payload(request)})
+
+
+@require_POST
+def cart_remove(request, product_id):
+    if not _check_scan_rate_limit(request, bucket="cart_write", limit=90):
+        return _cart_json_response({'ok': False, 'error': 'Too many updates. Please wait a moment.'}, status=429)
+
+    cart = _get_sanitized_cart_dict(request)
+    cart.pop(str(product_id), None)
+    request.session[CART_SESSION_KEY] = cart
+    request.session.modified = True
+    return _cart_json_response({'ok': True, 'cart': _build_cart_payload(request)})
+
+
+@require_POST
+def cart_clear(request):
+    if not _check_scan_rate_limit(request, bucket="cart_write", limit=90):
+        return _cart_json_response({'ok': False, 'error': 'Too many updates. Please wait a moment.'}, status=429)
+
+    request.session.pop(CART_SESSION_KEY, None)
+    request.session.modified = True
+    return _cart_json_response({
+        'ok': True,
+        'message': 'All selected products have been removed.',
+        'cart': _build_cart_payload(request),
+    })
+
+
+@require_POST
+def cart_checkout(request):
+    if not _check_scan_rate_limit(request, bucket="cart_checkout", limit=20):
+        messages.error(request, "Too many order attempts. Please wait a minute and try again.")
+        return _safe_cart_redirect(request)
+
+    cart_dict = _get_sanitized_cart_dict(request)
+    if not cart_dict:
+        messages.error(request, "Your order basket is empty. Add at least one item before checking out.")
+        return _safe_cart_redirect(request)
+
+    # Supply dummy quantity=1 so QuickWhatsAppOrderForm validates contact/delivery fields cleanly
+    post_data = request.POST.copy()
+    post_data['quantity'] = '1'
+    form = QuickWhatsAppOrderForm(post_data)
+    if not form.is_valid():
+        messages.error(request, "Please verify your delivery details and submit again.")
+        return _safe_cart_redirect(request)
+
+    is_staff_user = request.user.is_authenticated and (request.user.is_staff or request.user.is_superuser)
+    product_ids = [int(pid) for pid in cart_dict.keys()]
+    qs = Product.objects.filter(id__in=product_ids, is_active=True).select_related('category')
+    if not is_staff_user:
+        qs = qs.exclude(category__availability_status=Category.AvailabilityStatus.COMING_SOON)
+    products_map = {str(p.id): p for p in qs}
+
+    line_entries = []
+    grand_total = Decimal('0.00')
+    for pid_str, qty in cart_dict.items():
+        prod = products_map.get(pid_str)
+        if not prod:
+            continue
+        unit_price = prod.price_ghs
+        line_total = unit_price * qty
+        grand_total += line_total
+        line_entries.append((prod, qty, unit_price, line_total))
+
+    if not line_entries:
+        request.session[CART_SESSION_KEY] = {}
+        request.session.modified = True
+        messages.error(request, "The items in your basket are no longer available.")
+        return _safe_cart_redirect(request)
+
+    customer_name = _clean_single_line(form.cleaned_data['customer_name'])
+    customer_phone = _clean_single_line(form.cleaned_data['customer_phone'])
+    customer_email = _clean_single_line(form.cleaned_data.get('customer_email') or '')
+    digital_address = _clean_single_line(form.cleaned_data['digital_address'])
+    google_maps_url = _sanitize_maps_url(form.cleaned_data.get('google_maps_url', ''))
+    delivery_notes = _clean_single_line(form.cleaned_data.get('delivery_notes', ''))
+
+    with transaction.atomic():
+        order = Order.objects.create(
+            user=request.user if request.user.is_authenticated else None,
+            customer_name=customer_name,
+            customer_email=customer_email or None,
+            delivery_phone=customer_phone,
+            digital_address=digital_address,
+            google_maps_url=google_maps_url,
+            delivery_notes=delivery_notes,
+            total_amount_ghs=grand_total,
+            status=Order.Status.PROCESSING,
+        )
+        for prod, qty, unit_price, _line_total in line_entries:
+            OrderItem.objects.create(
+                order=order,
+                product=prod,
+                quantity=qty,
+                unit_price_ghs=unit_price,
+            )
+
+    request.session[CART_SESSION_KEY] = {}
+    request.session.modified = True
+
+    msg_lines = [
+        f"Hello Wellful Home! My name is *{customer_name}*.",
+        f"I have placed Order *#{order.order_number}* on your website for:",
+    ]
+    for prod, qty, _unit_price, line_total in line_entries:
+        msg_lines.append(f"• *{prod.name}* (SKU: {prod.sku} | Qty: {qty}) - *GHS {line_total:,.2f}*")
+    msg_lines.extend([
+        f"• *Order Total:* *GHS {grand_total:,.2f}*",
+        f"• *GhanaPost GPS / Location:* {digital_address}",
+    ])
+    if google_maps_url:
+        msg_lines.append(f"• *Live Google Maps Pin:* {google_maps_url}")
+    msg_lines.append(f"• *Contact Phone:* {customer_phone}")
+    if customer_email:
+        msg_lines.append(f"• *Email:* {customer_email}")
+    if delivery_notes:
+        msg_lines.append(f"• *Delivery Landmark / Notes:* {delivery_notes}")
+    msg_lines.append("Please confirm availability and dispatch time!")
+
+    encoded_message = quote("\n".join(msg_lines))
+    return redirect(f"https://wa.me/233279355385?text={encoded_message}")
 
 
 @login_required

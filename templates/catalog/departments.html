@@ -94,10 +94,30 @@
 
                     <!-- Title & Summary -->
                     <h2 class="text-lg sm:text-xl font-black text-stone-900 group-hover:text-emerald-800 transition mb-2">
-                        {% if category.pillar_type == 'DEPOSITORY' and category.name == 'Wellful Data' %}Wellful Trace{% else %}{{ category.name }}{% endif %}
+                        {% if 'care' in category.slug or 'care' in category.name|lower %}
+                            Adult Briefs &amp; Daily Care
+                        {% elif 'trace' in category.slug or 'trace' in category.name|lower or 'data' in category.slug or 'data' in category.name|lower %}
+                            Document &amp; Record Keeping
+                        {% elif 'fit' in category.slug or 'fit' in category.name|lower %}
+                            Exercise &amp; Workout Gear
+                        {% elif 'sole' in category.slug or 'sole' in category.name|lower %}
+                            Everyday &amp; Work Footwear
+                        {% else %}
+                            {{ category.name }}
+                        {% endif %}
                     </h2>
-                    <p class="text-xs sm:text-sm text-stone-600 leading-relaxed line-clamp-2">
-                        {{ category.description }}
+                    <p class="text-xs sm:text-sm text-stone-600 leading-relaxed">
+                        {% if 'care' in category.slug or 'care' in category.name|lower %}
+                            Absorbent briefs in sizes M, L, and XL, alongside sanitary pads and personal hygiene packs, ready for restocking.
+                        {% elif 'trace' in category.slug or 'trace' in category.name|lower or 'data' in category.slug or 'data' in category.name|lower %}
+                            Private storage for property papers, account details, policies, and important records you want kept safe for family.
+                        {% elif 'fit' in category.slug or 'fit' in category.name|lower %}
+                            Gym equipment, training accessories, and workout basics sold in bulk for fitness centers and stockists.
+                        {% elif 'sole' in category.slug or 'sole' in category.name|lower %}
+                            Durable, cushioned shoes for daily wear and long shifts on your feet, supplied by the case.
+                        {% else %}
+                            {{ category.description }}
+                        {% endif %}
                     </p>
                 </div>
 
