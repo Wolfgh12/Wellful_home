@@ -88,14 +88,18 @@ def get_ordered_categories():
     ).order_by('is_locked_order', Lower('name'))
 
 
+@require_GET
 def home(request):
+    return render(request, 'home.html')
+
+
+@require_GET
+def department_list(request):
     categories = get_ordered_categories().exclude(
         availability_status=Category.AvailabilityStatus.COMING_SOON
     )
-    categories_by_pillar = {cat.pillar_type: cat for cat in categories}
-    return render(request, 'home.html', {
+    return render(request, 'catalog/departments.html', {
         'categories': categories,
-        'categories_by_pillar': categories_by_pillar,
     })
 
 
@@ -234,7 +238,11 @@ def admin_product_create(request):
 
 @require_POST
 def quick_order_checkout(request, product_id):
-    product = get_object_or_404(Product, id=product_id, is_active=True)
+    product = get_object_or_404(Product.objects.select_related('category'), id=product_id, is_active=True)
+    is_staff_user = request.user.is_authenticated and (request.user.is_staff or request.user.is_superuser)
+    if product.category.is_locked and not is_staff_user:
+        messages.info(request, f"{product.category.name} is currently Coming Soon.")
+        return redirect('home')
     form = QuickWhatsAppOrderForm(request.POST)
 
     if form.is_valid():
@@ -284,7 +292,7 @@ def quick_order_checkout(request, product_id):
         msg_lines.append("Please confirm product availability and dispatch time!")
 
         encoded_message = quote("\n".join(msg_lines))
-        return redirect(f"https://wa.me/233268229696?text={encoded_message}")
+        return redirect(f"https://wa.me/233279355385?text={encoded_message}")
 
     messages.error(request, "Please verify your delivery details and submit again.")
     return redirect('catalog:product_detail', slug=product.slug)
@@ -348,8 +356,7 @@ def admin_product_delete(request, product_id):
 # -----------------------------------------
 
 def _check_scan_rate_limit(request, bucket="scan", limit=60):
-    xff = request.META.get("HTTP_X_FORWARDED_FOR")
-    client_ip = xff.split(",")[0].strip() if xff else request.META.get("REMOTE_ADDR", "unknown")
+    client_ip = _get_client_ip(request)
     rate_key = f"wf_rate:{bucket}:{client_ip}"
     hits = cache.get(rate_key, 0)
     if hits >= limit:

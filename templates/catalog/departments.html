@@ -1,0 +1,163 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Wholesale Departments | Wellful Home Ghana{% endblock %}
+
+{% block content %}
+<!-- Compact Executive Header -->
+<section class="relative bg-gradient-to-br from-emerald-200/80 via-teal-100/70 to-emerald-100 text-stone-950 pt-10 pb-12 sm:pt-12 sm:pb-14 overflow-hidden border-b border-emerald-400/60 shadow-inner">
+    <div class="absolute -top-28 left-1/2 -translate-x-1/2 w-[620px] h-[320px] bg-emerald-400/30 rounded-full blur-[120px] pointer-events-none"></div>
+
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <!-- Breadcrumb -->
+        <nav aria-label="Breadcrumb" class="flex items-center justify-center sm:justify-start gap-2 text-xs font-bold text-emerald-900 mb-6">
+            <a href="{% url 'home' %}" class="hover:text-emerald-700 transition inline-flex items-center gap-1">
+                <i data-lucide="home" class="w-3.5 h-3.5"></i>
+                <span>Home</span>
+            </a>
+            <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-emerald-600"></i>
+            <span class="text-emerald-950 font-black">Wholesale Departments</span>
+        </nav>
+
+        <div class="flex flex-col lg:flex-row items-center lg:items-end justify-between gap-6 text-center lg:text-left">
+            <div class="max-w-2xl space-y-3">
+                <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/90 border border-emerald-400/80 text-emerald-950 text-xs font-black uppercase tracking-widest shadow-xs">
+                    <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-700"></i>
+                    <span>Safe &amp; Comfortable Living Hardware</span>
+                </div>
+                <h1 class="text-3xl sm:text-5xl font-black text-brand-950 tracking-tight leading-tight">
+                    Browse by What You Need
+                </h1>
+                <p class="text-sm sm:text-base text-stone-700 font-medium leading-relaxed">
+                    Select a wholesale department below to view carton specifications, commercial pricing, and live Accra depot availability.
+                </p>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-center lg:justify-end gap-3 shrink-0">
+                <span class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-emerald-900/10 border border-emerald-500/40 text-emerald-950 text-xs font-black">
+                    <i data-lucide="layers" class="w-4 h-4 text-emerald-800"></i>
+                    <span>{{ categories|length }} Active Department{{ categories|length|pluralize }}</span>
+                </span>
+                <a
+                    href="{% url 'catalog:product_list' %}"
+                    class="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-emerald-800 hover:bg-emerald-700 text-white font-black text-xs shadow-md transition transform hover:-translate-y-0.5"
+                >
+                    <span>View All Products</span>
+                    <i data-lucide="arrow-right" class="w-4 h-4 text-emerald-300"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Wholesale Department Pills -->
+<section class="py-12 sm:py-16 bg-white">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+
+        <div class="space-y-4">
+            {% for category in categories %}
+            <a
+                href="{% url 'catalog:category_detail' category.slug %}"
+                class="group block w-full rounded-3xl lg:rounded-full bg-white hover:bg-emerald-50/70 border-2 border-emerald-300/80 hover:border-emerald-600 px-4 py-4 sm:px-6 sm:py-4 shadow-sm hover:shadow-xl hover:shadow-emerald-900/10 transition-all duration-200 transform hover:-translate-y-0.5"
+            >
+                <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+
+                    <!-- Left: Logo + Pillar Badge + Name & Summary -->
+                    <div class="flex flex-col sm:flex-row items-center gap-4 text-center sm:text-left flex-1 min-w-0">
+                        <div class="w-32 h-16 rounded-2xl bg-white border border-emerald-200 group-hover:border-emerald-400 p-2 flex items-center justify-center shrink-0 shadow-xs transition">
+                            {% if 'care' in category.slug or 'care' in category.name|lower %}
+                                <img src="{% static 'images/pillars/well_care.jpg' %}" alt="{{ category.name }}" class="max-h-full max-w-full object-contain">
+                            {% elif 'trace' in category.slug or 'trace' in category.name|lower or 'data' in category.slug or 'data' in category.name|lower %}
+                                <img src="{% static 'images/pillars/trace.jpg' %}" alt="Wellful Trace" class="max-h-full max-w-full object-contain">
+                            {% elif 'device' in category.slug or 'device' in category.name|lower %}
+                                <img src="{% static 'images/pillars/well_devices.jpg' %}" alt="{{ category.name }}" class="max-h-full max-w-full object-contain">
+                            {% elif 'fit' in category.slug or 'fit' in category.name|lower %}
+                                <img src="{% static 'images/pillars/well_fit.jpg' %}" alt="{{ category.name }}" class="max-h-full max-w-full object-contain">
+                            {% elif 'food' in category.slug or 'food' in category.name|lower %}
+                                <img src="{% static 'images/pillars/well_food.jpg' %}" alt="{{ category.name }}" class="max-h-full max-w-full object-contain">
+                            {% elif 'san' in category.slug or 'san' in category.name|lower %}
+                                <img src="{% static 'images/pillars/well_san.jpg' %}" alt="{{ category.name }}" class="max-h-full max-w-full object-contain">
+                            {% elif 'sole' in category.slug or 'sole' in category.name|lower %}
+                                <img src="{% static 'images/pillars/well_sole.jpg' %}" alt="{{ category.name }}" class="max-h-full max-w-full object-contain">
+                            {% else %}
+                                <img src="{% static 'images/Wellful_logo.jpg' %}" alt="{{ category.name }}" class="max-h-full max-w-full object-contain">
+                            {% endif %}
+                        </div>
+
+                        <div class="min-w-0 flex-1 space-y-1">
+                            <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                                <span class="text-[10px] font-black uppercase tracking-widest text-emerald-900 bg-emerald-100 border border-emerald-300 px-2.5 py-0.5 rounded-full">
+                                    Pillar 0{{ forloop.counter }}
+                                </span>
+                                <h2 class="text-lg sm:text-xl font-black text-stone-950 group-hover:text-emerald-800 transition truncate">
+                                    {% if category.pillar_type == 'DEPOSITORY' and category.name == 'Wellful Data' %}Wellful Trace{% else %}{{ category.name }}{% endif %}
+                                </h2>
+                            </div>
+                            <p class="text-xs sm:text-sm text-stone-600 font-medium line-clamp-2 sm:line-clamp-1">
+                                {{ category.description }}
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Right: Live Status Pill + Action Button -->
+                    <div class="flex items-center gap-3 shrink-0">
+                        {% if category.is_stocking_soon %}
+                            <span class="text-[11px] text-amber-950 font-extrabold bg-amber-100 px-3.5 py-1 rounded-full border border-amber-300">
+                                Stocking Soon
+                            </span>
+                        {% else %}
+                            <span class="text-[11px] text-emerald-950 font-extrabold bg-emerald-100 px-3.5 py-1 rounded-full border border-emerald-300">
+                                In Stock
+                            </span>
+                        {% endif %}
+
+                        <span class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-emerald-700 group-hover:bg-emerald-600 text-white font-black text-xs shadow-xs transition">
+                            <span>Browse</span>
+                            <i data-lucide="arrow-right" class="w-3.5 h-3.5 transform group-hover:translate-x-0.5 transition"></i>
+                        </span>
+                    </div>
+
+                </div>
+            </a>
+            {% empty %}
+            <div class="text-center py-16 px-6 rounded-3xl bg-emerald-50/50 border-2 border-dashed border-emerald-300 text-stone-600 space-y-3">
+                <i data-lucide="package-open" class="w-10 h-10 text-emerald-600 mx-auto"></i>
+                <p class="text-sm font-bold text-stone-800">Wholesale departments are currently being updated.</p>
+                <p class="text-xs text-stone-500">Contact our desk directly on WhatsApp for immediate stock availability and carton quotes.</p>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Bottom Bulk Quote & Direct Desk Strip -->
+        <div class="mt-12 bg-emerald-950 text-white rounded-3xl p-6 sm:p-8 border border-emerald-700 shadow-xl flex flex-col lg:flex-row items-center justify-between gap-6">
+            <div class="text-center lg:text-left space-y-1.5">
+                <span class="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-emerald-300">
+                    <i data-lucide="boxes" class="w-3.5 h-3.5"></i>
+                    <span>Commercial &amp; Case-Lot Procurement</span>
+                </span>
+                <h3 class="text-lg sm:text-xl font-black text-white">Need a mixed-carton quote or proforma invoice?</h3>
+                <p class="text-xs sm:text-sm text-emerald-100/80">Reach our Accra wholesale desk directly for bulk allocations across any Wellful department.</p>
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-3 shrink-0">
+                <a
+                    href="https://wa.me/233279355385?text=Hello%20Wellful%20Home%20(%40wellfulhome)%2C%20I%20would%20like%20a%20wholesale%20quote."
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-emerald-500 hover:bg-emerald-400 text-emerald-950 font-black text-xs shadow-md transition"
+                >
+                    <i data-lucide="message-circle" class="w-4 h-4 shrink-0"></i>
+                    <span>WhatsApp @wellfulhome</span>
+                </a>
+                <a
+                    href="mailto:wellfulhome@gmail.com?subject=Wholesale%20Quote%20Request%20-%20Wellful%20Home"
+                    class="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-emerald-900 hover:bg-emerald-800 text-emerald-100 border border-emerald-600 font-bold text-xs transition"
+                >
+                    <i data-lucide="mail" class="w-4 h-4 text-emerald-300 shrink-0"></i>
+                    <span>wellfulhome@gmail.com</span>
+                </a>
+            </div>
+        </div>
+
+    </div>
+</section>
+{% endblock %}
