@@ -5,7 +5,7 @@
 
 {% block content %}
 <!-- Compact Executive Header -->
-<section class="relative bg-gradient-to-br from-emerald-200/80 via-teal-100/70 to-emerald-100 text-stone-950 pt-10 pb-12 sm:pt-12 sm:pb-14 overflow-hidden border-b border-emerald-400/60 shadow-inner">
+<section class="relative bg-gradient-to-br from-emerald-200/80 via-teal-100/70 to-emerald-100 text-stone-950 pt-7 pb-9 sm:pt-12 sm:pb-14 overflow-hidden border-b border-emerald-400/60 shadow-inner">
     <div class="absolute -top-28 left-1/2 -translate-x-1/2 w-[620px] h-[320px] bg-emerald-400/30 rounded-full blur-[120px] pointer-events-none"></div>
 
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
@@ -58,13 +58,13 @@
             {% for category in categories %}
             <a
                 href="{% url 'catalog:category_detail' category.slug %}"
-                class="group block w-full rounded-3xl lg:rounded-full bg-white hover:bg-emerald-50/70 border-2 border-emerald-300/80 hover:border-emerald-600 px-4 py-4 sm:px-6 sm:py-4 shadow-sm hover:shadow-xl hover:shadow-emerald-900/10 transition-all duration-200 transform hover:-translate-y-0.5"
+                class="group block w-full rounded-2xl sm:rounded-3xl lg:rounded-full bg-white hover:bg-emerald-50/70 border-2 border-emerald-300/80 hover:border-emerald-600 p-4 sm:px-6 sm:py-4 shadow-sm hover:shadow-xl hover:shadow-emerald-900/10 transition-all duration-200 transform hover:-translate-y-0.5"
             >
-                <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3.5 sm:gap-4">
 
                     <!-- Left: Logo + Pillar Badge + Name & Summary -->
-                    <div class="flex flex-col sm:flex-row items-center gap-4 text-center sm:text-left flex-1 min-w-0">
-                        <div class="w-32 h-16 rounded-2xl bg-white border border-emerald-200 group-hover:border-emerald-400 p-2 flex items-center justify-center shrink-0 shadow-xs transition">
+                    <div class="flex flex-row items-center gap-3.5 sm:gap-4 text-left flex-1 min-w-0 w-full">
+                        <div class="w-20 h-14 sm:w-32 sm:h-16 rounded-xl sm:rounded-2xl bg-white border border-emerald-200 group-hover:border-emerald-400 p-1.5 sm:p-2 flex items-center justify-center shrink-0 shadow-xs transition">
                             {% if 'care' in category.slug or 'care' in category.name|lower %}
                                 <img src="{% static 'images/pillars/well_care.jpg' %}" alt="{{ category.name }}" class="max-h-full max-w-full object-contain">
                             {% elif 'trace' in category.slug or 'trace' in category.name|lower or 'data' in category.slug or 'data' in category.name|lower %}
@@ -85,33 +85,33 @@
                         </div>
 
                         <div class="min-w-0 flex-1 space-y-1">
-                            <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
-                                <span class="text-[10px] font-black uppercase tracking-widest text-emerald-900 bg-emerald-100 border border-emerald-300 px-2.5 py-0.5 rounded-full">
+                            <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                                <span class="text-[10px] font-black uppercase tracking-widest text-emerald-900 bg-emerald-100 border border-emerald-300 px-2 py-0.5 rounded-full shrink-0">
                                     Pillar 0{{ forloop.counter }}
                                 </span>
-                                <h2 class="text-lg sm:text-xl font-black text-stone-950 group-hover:text-emerald-800 transition truncate">
+                                <h2 class="text-base sm:text-xl font-black text-stone-950 group-hover:text-emerald-800 transition leading-snug">
                                     {% if category.pillar_type == 'DEPOSITORY' and category.name == 'Wellful Data' %}Wellful Trace{% else %}{{ category.name }}{% endif %}
                                 </h2>
                             </div>
-                            <p class="text-xs sm:text-sm text-stone-600 font-medium line-clamp-2 sm:line-clamp-1">
+                            <p class="text-xs sm:text-sm text-stone-600 font-medium line-clamp-2 sm:line-clamp-1 leading-relaxed">
                                 {{ category.description }}
                             </p>
                         </div>
                     </div>
 
                     <!-- Right: Live Status Pill + Action Button -->
-                    <div class="flex items-center gap-3 shrink-0">
+                    <div class="flex items-center justify-between sm:justify-end gap-3 w-full sm:w-auto pt-3 sm:pt-0 border-t sm:border-t-0 border-emerald-100 shrink-0">
                         {% if category.is_stocking_soon %}
-                            <span class="text-[11px] text-amber-950 font-extrabold bg-amber-100 px-3.5 py-1 rounded-full border border-amber-300">
+                            <span class="text-[11px] text-amber-950 font-extrabold bg-amber-100 px-3 py-1 rounded-full border border-amber-300 whitespace-nowrap">
                                 Stocking Soon
                             </span>
                         {% else %}
-                            <span class="text-[11px] text-emerald-950 font-extrabold bg-emerald-100 px-3.5 py-1 rounded-full border border-emerald-300">
+                            <span class="text-[11px] text-emerald-950 font-extrabold bg-emerald-100 px-3 py-1 rounded-full border border-emerald-300 whitespace-nowrap">
                                 In Stock
                             </span>
                         {% endif %}
 
-                        <span class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-emerald-700 group-hover:bg-emerald-600 text-white font-black text-xs shadow-xs transition">
+                        <span class="inline-flex items-center justify-center gap-1.5 min-h-[40px] px-5 py-2.5 rounded-full bg-emerald-700 group-hover:bg-emerald-600 text-white font-black text-xs shadow-xs transition whitespace-nowrap">
                             <span>Browse</span>
                             <i data-lucide="arrow-right" class="w-3.5 h-3.5 transform group-hover:translate-x-0.5 transition"></i>
                         </span>

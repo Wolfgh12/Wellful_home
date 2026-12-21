@@ -65,7 +65,8 @@ function injectScopedStyles() {
     .wf3d-root, .wf3d-root * { box-sizing: border-box; }
     .wf3d-root {
       position: relative; width: 100%; height: 100%; overflow: hidden;
-      background: radial-gradient(circle at 50% 42%, #f8faf9 0%, #e4ebe8 100%);
+      display: flex; flex-direction: column;
+      background: radial-gradient(circle at 50% 48%, #f8faf9 0%, #e4ebe8 100%);
       font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
       user-select: none; -webkit-user-select: none;
     }
@@ -73,25 +74,20 @@ function injectScopedStyles() {
       position: fixed !important; inset: 0 !important; z-index: 9999 !important;
       width: 100vw !important; height: 100dvh !important; border-radius: 0 !important;
       border: 0 !important;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
     }
-    .wf3d-stage {
-      position: absolute; inset: 0; width: 100%; height: 100%;
-      touch-action: none; cursor: grab;
-    }
-    .wf3d-stage:active { cursor: grabbing; }
     .wf3d-topbar {
-      position: absolute; top: 12px; left: 12px; right: 12px; z-index: 10;
-      display: flex; align-items: flex-start; justify-content: space-between;
-      gap: 8px; pointer-events: none;
+      order: 1; position: relative; z-index: 10; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; padding: 10px 10px 6px;
+      background: rgba(255, 255, 255, 0.88);
+      border-bottom: 1px solid rgba(6, 78, 59, 0.10);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
     }
-    .wf3d-meta {
-      background: rgba(255, 255, 255, 0.86); border: 1px solid rgba(6, 78, 59, 0.14);
-      border-radius: 14px; padding: 7px 12px; backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px); max-width: 68%;
-      box-shadow: 0 6px 18px rgba(15, 27, 45, 0.08);
-    }
+    .wf3d-meta { min-width: 0; flex: 1; }
     .wf3d-title {
-      font-size: 12px; font-weight: 800; color: #022c22; line-height: 1.25;
+      font-size: 12px; font-weight: 800; color: #022c22; line-height: 1.2;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .wf3d-sub {
@@ -99,47 +95,80 @@ function injectScopedStyles() {
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .wf3d-actions {
-      display: flex; align-items: center; gap: 6px; pointer-events: auto;
+      display: flex; align-items: center; gap: 6px; flex-shrink: 0;
     }
     .wf3d-pill {
+      display: none;
       font-size: 10px; font-weight: 700; color: #064e3b;
-      background: rgba(255, 255, 255, 0.88); border: 1px solid rgba(6, 78, 59, 0.16);
-      padding: 6px 10px; border-radius: 999px; backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px); white-space: nowrap;
+      background: rgba(255, 255, 255, 0.90); border: 1px solid rgba(6, 78, 59, 0.16);
+      padding: 6px 10px; border-radius: 999px; white-space: nowrap;
       box-shadow: 0 4px 12px rgba(15, 27, 45, 0.08);
     }
     .wf3d-btn-icon {
-      border: 1px solid rgba(6, 78, 59, 0.18); background: rgba(255, 255, 255, 0.92);
-      color: #022c22; font-size: 11px; font-weight: 800; padding: 6px 10px;
-      border-radius: 999px; cursor: pointer; backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px); transition: 0.15s ease;
-      box-shadow: 0 4px 12px rgba(15, 27, 45, 0.08);
+      border: 1px solid rgba(6, 78, 59, 0.20); background: #fff;
+      color: #022c22; font-size: 11px; font-weight: 800; padding: 7px 12px;
+      min-height: 34px; border-radius: 999px; cursor: pointer;
+      transition: 0.15s ease; white-space: nowrap;
+      box-shadow: 0 2px 8px rgba(15, 27, 45, 0.08);
     }
     .wf3d-btn-icon:hover { background: #047857; color: #fff; border-color: #047857; }
+    .wf3d-stage {
+      order: 2; position: relative; flex: 1 1 auto; min-height: 260px;
+      width: 100%; touch-action: none; cursor: grab;
+    }
+    .wf3d-stage:active { cursor: grabbing; }
     .wf3d-dock {
-      position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%);
-      z-index: 10; display: flex; align-items: center; gap: 3px; padding: 5px;
-      background: rgba(255, 255, 255, 0.88); border: 1px solid rgba(15, 27, 45, 0.12);
-      border-radius: 999px; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-      box-shadow: 0 10px 26px rgba(15, 27, 45, 0.14);
-      max-width: calc(100% - 20px); overflow-x: auto; scrollbar-width: none;
+      order: 3; position: relative; z-index: 10; flex-shrink: 0;
+      display: flex; align-items: center; gap: 4px; padding: 8px 10px;
+      width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch;
+      scrollbar-width: none; background: rgba(255, 255, 255, 0.94);
+      border-top: 1px solid rgba(15, 27, 45, 0.10);
     }
     .wf3d-dock::-webkit-scrollbar { display: none; }
     .wf3d-dock button {
-      border: 0; background: transparent; color: #475569;
-      font-size: 11px; font-weight: 700; padding: 6px 10px; border-radius: 999px;
-      cursor: pointer; white-space: nowrap; transition: 0.15s ease; flex-shrink: 0;
+      border: 0; background: #f1f5f4; color: #334155;
+      font-size: 11px; font-weight: 700; padding: 8px 12px; min-height: 36px;
+      border-radius: 999px; cursor: pointer; white-space: nowrap;
+      transition: 0.15s ease; flex-shrink: 0;
     }
-    .wf3d-dock button:hover { background: rgba(15, 27, 45, 0.07); color: #022c22; }
+    .wf3d-dock button:hover { background: rgba(15, 27, 45, 0.10); color: #022c22; }
     .wf3d-dock button.active { background: var(--wf3d-accent, #047857); color: #fff; }
     .wf3d-sep {
-      width: 1px; height: 16px; background: rgba(15, 27, 45, 0.14);
+      width: 1px; height: 18px; background: rgba(15, 27, 45, 0.16);
       margin: 0 3px; flex-shrink: 0;
     }
     .wf3d-fallback {
       position: absolute; inset: 0; display: flex; flex-direction: column;
       align-items: center; justify-content: center; text-align: center;
       padding: 24px; gap: 10px; color: #334155; font-size: 13px; font-weight: 600;
+    }
+    @media (min-width: 640px) {
+      .wf3d-root { display: block; }
+      .wf3d-stage { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; }
+      .wf3d-topbar {
+        position: absolute; top: 12px; left: 12px; right: 12px;
+        padding: 0; background: transparent; border: 0;
+        backdrop-filter: none; -webkit-backdrop-filter: none;
+        align-items: flex-start; pointer-events: none;
+      }
+      .wf3d-meta {
+        flex: 0 1 auto; max-width: 64%;
+        background: rgba(255, 255, 255, 0.88); border: 1px solid rgba(6, 78, 59, 0.14);
+        border-radius: 14px; padding: 7px 12px;
+        backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+        box-shadow: 0 6px 18px rgba(15, 27, 45, 0.08);
+      }
+      .wf3d-actions { pointer-events: auto; }
+      .wf3d-pill { display: inline-flex; align-items: center; }
+      .wf3d-dock {
+        position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%);
+        width: auto; max-width: calc(100% - 20px); padding: 5px;
+        border: 1px solid rgba(15, 27, 45, 0.12); border-radius: 999px;
+        background: rgba(255, 255, 255, 0.88);
+        backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+        box-shadow: 0 10px 26px rgba(15, 27, 45, 0.14);
+      }
+      .wf3d-dock button { background: transparent; padding: 6px 10px; min-height: 30px; }
     }
   `;
   document.head.appendChild(style);
@@ -352,8 +381,8 @@ export function mountWellfulPack3D(container, config) {
   }
 
   const getSize = () => ({
-    w: Math.max(1, root.clientWidth),
-    h: Math.max(1, root.clientHeight),
+    w: Math.max(1, stage.clientWidth || root.clientWidth),
+    h: Math.max(1, stage.clientHeight || root.clientHeight),
   });
 
   const { w: initW, h: initH } = getSize();
@@ -541,7 +570,7 @@ export function mountWellfulPack3D(container, config) {
   }
 
   const ro = new ResizeObserver(() => resize());
-  ro.observe(root);
+  ro.observe(stage);
 
   let rafId = 0;
   let destroyed = false;

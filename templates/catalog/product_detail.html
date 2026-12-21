@@ -20,21 +20,21 @@
 </section>
 
 <!-- Product Detail Stage -->
-<section class="py-12 bg-white">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+<section class="py-6 sm:py-12 bg-white">
+    <div class="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-12 items-start">
 
-<!-- Left Column: Imagery Viewport with Click-to-Enlarge -->
-            <div class="lg:col-span-6 space-y-6">
+            <!-- Left Column: Imagery Viewport with Click-to-Enlarge -->
+            <div class="lg:col-span-6 space-y-4 sm:space-y-6 min-w-0">
                 {% if pack_3d %}
                 <!-- Photos / Interactive 3D Pack Toggle -->
-                <div class="inline-flex items-center gap-1 p-1 rounded-2xl bg-stone-100 border border-stone-200/90 shadow-xs" role="tablist" aria-label="Product display mode">
+                <div class="grid grid-cols-2 sm:inline-flex w-full sm:w-auto items-center gap-1 p-1 rounded-2xl bg-stone-100 border border-stone-200/90 shadow-xs" role="tablist" aria-label="Product display mode">
                     <button
                         type="button"
                         id="btnModePhotos"
                         role="tab"
                         aria-selected="true"
-                        class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-black bg-emerald-700 text-white shadow-xs transition"
+                        class="inline-flex items-center justify-center gap-1.5 min-h-[42px] px-4 py-2 rounded-xl text-xs font-black bg-emerald-700 text-white shadow-xs transition"
                     >
                         <i data-lucide="image" class="w-3.5 h-3.5"></i>
                         <span>Photos</span>
@@ -44,7 +44,7 @@
                         id="btnMode3D"
                         role="tab"
                         aria-selected="false"
-                        class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-black text-stone-600 hover:text-emerald-900 transition"
+                        class="inline-flex items-center justify-center gap-1.5 min-h-[42px] px-4 py-2 rounded-xl text-xs font-black text-stone-600 hover:text-emerald-900 transition"
                     >
                         <i data-lucide="box" class="w-3.5 h-3.5"></i>
                         <span>3D View</span>
@@ -53,7 +53,7 @@
                 {% endif %}
 
                 <!-- Main Image Viewport -->
-                <div class="relative w-full aspect-square bg-stone-100 rounded-3xl border border-stone-200/90 shadow-inner flex flex-col items-center justify-center p-4 overflow-hidden group cursor-pointer" id="imageTrigger">
+                <div class="relative w-full aspect-square bg-stone-100 rounded-2xl sm:rounded-3xl border border-stone-200/90 shadow-inner flex flex-col items-center justify-center p-3 sm:p-4 overflow-hidden group cursor-pointer" id="imageTrigger">
                     {% if product.image %}
                         <img 
                             src="{{ product.image.url }}" 
@@ -78,7 +78,7 @@
                     {% endif %}
 
                     <!-- Floating Badges -->
-                    <div class="absolute top-5 left-5 flex flex-col gap-2 pointer-events-none">
+                    <div class="absolute top-3 left-3 sm:top-5 sm:left-5 max-w-[calc(100%-1.5rem)] flex flex-col gap-1.5 sm:gap-2 pointer-events-none">
                         {% if product.stock_quantity > 0 %}
                             <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500 text-white text-[11px] font-bold shadow-md">
                                 <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>
@@ -101,7 +101,7 @@
                 <!-- Interactive 3D Pack Viewport -->
                 <div
                     id="pack3dViewport"
-                    class="hidden relative w-full aspect-square rounded-3xl border border-emerald-200 shadow-inner overflow-hidden bg-stone-100"
+                    class="hidden relative w-full h-[430px] sm:h-auto sm:aspect-square rounded-2xl sm:rounded-3xl border border-emerald-200 shadow-inner overflow-hidden bg-stone-100"
                     aria-label="Interactive rotatable 3D product pack"
                 ></div>
                 {% endif %}
@@ -126,44 +126,50 @@
                 {% endif %}
 
                 <!-- Trust Signal Callouts -->
-                <div class="grid grid-cols-3 gap-4">
-                    <div class="p-4 rounded-2xl bg-stone-50 border border-stone-200/70 text-center space-y-1">
-                        <i data-lucide="shield-check" class="w-5 h-5 mx-auto text-emerald-700"></i>
-                        <span class="text-[11px] font-bold text-stone-900 block">Tested &amp; Verified</span>
-                        <span class="text-[10px] text-stone-500 block">Built for Ghana Grid &amp; Homes</span>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-4">
+                    <div class="p-3 sm:p-4 rounded-2xl bg-stone-50 border border-stone-200/70 flex sm:flex-col items-center sm:text-center gap-3 sm:gap-1">
+                        <i data-lucide="shield-check" class="w-5 h-5 shrink-0 text-emerald-700"></i>
+                        <div class="min-w-0">
+                            <span class="text-xs sm:text-[11px] font-bold text-stone-900 block">Tested &amp; Verified</span>
+                            <span class="text-[11px] sm:text-[10px] text-stone-500 block">Built for Ghana Grid &amp; Homes</span>
+                        </div>
                     </div>
-                    <div class="p-4 rounded-2xl bg-stone-50 border border-stone-200/70 text-center space-y-1">
-                        <i data-lucide="map-pin" class="w-5 h-5 mx-auto text-emerald-700"></i>
-                        <span class="text-[11px] font-bold text-stone-900 block">GPS Doorstep Delivery</span>
-                        <span class="text-[10px] text-stone-500 block">Accra, Tema &amp; Nationwide</span>
+                    <div class="p-3 sm:p-4 rounded-2xl bg-stone-50 border border-stone-200/70 flex sm:flex-col items-center sm:text-center gap-3 sm:gap-1">
+                        <i data-lucide="map-pin" class="w-5 h-5 shrink-0 text-emerald-700"></i>
+                        <div class="min-w-0">
+                            <span class="text-xs sm:text-[11px] font-bold text-stone-900 block">GPS Doorstep Delivery</span>
+                            <span class="text-[11px] sm:text-[10px] text-stone-500 block">Accra, Tema &amp; Nationwide</span>
+                        </div>
                     </div>
-                    <div class="p-4 rounded-2xl bg-stone-50 border border-stone-200/70 text-center space-y-1">
-                        <i data-lucide="wrench" class="w-5 h-5 mx-auto text-emerald-700"></i>
-                        <span class="text-[11px] font-bold text-stone-900 block">Setup Available</span>
-                        <span class="text-[10px] text-stone-500 block">Full Installation Support</span>
+                    <div class="p-3 sm:p-4 rounded-2xl bg-stone-50 border border-stone-200/70 flex sm:flex-col items-center sm:text-center gap-3 sm:gap-1">
+                        <i data-lucide="wrench" class="w-5 h-5 shrink-0 text-emerald-700"></i>
+                        <div class="min-w-0">
+                            <span class="text-xs sm:text-[11px] font-bold text-stone-900 block">Setup Available</span>
+                            <span class="text-[11px] sm:text-[10px] text-stone-500 block">Full Installation Support</span>
+                        </div>
                     </div>
                 </div>
             </div>
 
             <!-- Right Column: Product Meta, Pricing & WhatsApp Order Action -->
-            <div class="lg:col-span-6 space-y-8">
+            <div class="lg:col-span-6 space-y-6 sm:space-y-8 min-w-0">
                 <div>
-                    <div class="flex items-center justify-between gap-4 mb-2">
-                        <a href="{% url 'catalog:category_detail' product.category.slug %}" class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-800 bg-emerald-50 hover:bg-emerald-100 px-3 py-1 rounded-lg border border-emerald-200/60 transition">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <a href="{% url 'catalog:category_detail' product.category.slug %}" class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-800 bg-emerald-50 hover:bg-emerald-100 px-3 py-1 rounded-lg border border-emerald-200/60 transition shrink-0">
                             <i data-lucide="{{ product.category.icon|default:'tag' }}" class="w-3 h-3"></i>
                             <span>{{ product.category.name }}</span>
                         </a>
-                        <span class="text-xs font-mono font-bold text-stone-400">
+                        <span class="text-[11px] sm:text-xs font-mono font-bold text-stone-500 break-words">
                             SKU: {{ product.sku }}{% if product.barcode %} &bull; CODE: {{ product.barcode }}{% endif %}
                         </span>
                     </div>
 
-                    <h1 class="text-3xl sm:text-4xl font-black text-brand-950 tracking-tight leading-tight mb-4">
+                    <h1 class="text-2xl sm:text-4xl font-black text-brand-950 tracking-tight leading-tight mb-3 sm:mb-4 break-words">
                         {{ product.name }}
                     </h1>
 
-                    <div class="flex items-baseline gap-3 pb-6 border-b border-stone-200">
-                        <span class="text-3xl sm:text-4xl font-black text-brand-950 tracking-tight">GHS {{ product.price_ghs }}</span>
+                    <div class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3 pb-5 sm:pb-6 border-b border-stone-200">
+                        <span class="text-2xl sm:text-4xl font-black text-brand-950 tracking-tight">GHS {{ product.price_ghs }}</span>
                         <span class="text-xs text-stone-500 font-semibold">Taxes included. Delivery calculated at inquiry.</span>
                     </div>
                 </div>
@@ -182,9 +188,9 @@
                     <h3 class="text-xs font-black uppercase tracking-wider text-stone-400">Verified Technical Specifications</h3>
                     <div class="bg-stone-50 rounded-2xl border border-stone-200/80 overflow-hidden divide-y divide-stone-200/70">
                         {% for key, val in product.specifications.items %}
-                        <div class="grid grid-cols-12 px-4 py-3 text-xs">
-                            <span class="col-span-4 font-bold text-stone-600">{{ key }}</span>
-                            <span class="col-span-8 font-medium text-stone-900">{{ val }}</span>
+                        <div class="grid grid-cols-1 sm:grid-cols-12 gap-0.5 sm:gap-3 px-4 py-3 text-xs">
+                            <span class="sm:col-span-4 font-bold text-stone-600 break-words">{{ key }}</span>
+                            <span class="sm:col-span-8 font-medium text-stone-900 break-words">{{ val }}</span>
                         </div>
                         {% endfor %}
                     </div>
@@ -192,7 +198,14 @@
                 {% endif %}
 
                 <!-- Frictionless WhatsApp Quick Checkout Hub -->
-                <div class="p-6 sm:p-7 rounded-3xl bg-brand-950 text-white space-y-5 shadow-2xl border border-emerald-500/30">
+                <style>
+                    @media (max-width: 639px) {
+                        #quickOrderCard input,
+                        #quickOrderCard textarea,
+                        #quickOrderCard select { font-size: 16px !important; }
+                    }
+                </style>
+                <div id="quickOrderCard" class="p-4 sm:p-7 rounded-2xl sm:rounded-3xl bg-brand-950 text-white space-y-4 sm:space-y-5 shadow-2xl border border-emerald-500/30">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-brand-900">
                         <div>
                             <span class="text-xs font-black text-emerald-400 uppercase tracking-widest block">Quick Doorstep Order</span>
