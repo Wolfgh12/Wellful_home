@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load static %}
 
 {% block title %}{{ product.name }} | Wellful Home{% endblock %}
 
@@ -23,8 +24,34 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
 
-            <!-- Left Column: Imagery Viewport with Click-to-Enlarge -->
+<!-- Left Column: Imagery Viewport with Click-to-Enlarge -->
             <div class="lg:col-span-6 space-y-6">
+                {% if pack_3d %}
+                <!-- Photos / Interactive 3D Pack Toggle -->
+                <div class="inline-flex items-center gap-1 p-1 rounded-2xl bg-stone-100 border border-stone-200/90 shadow-xs" role="tablist" aria-label="Product display mode">
+                    <button
+                        type="button"
+                        id="btnModePhotos"
+                        role="tab"
+                        aria-selected="true"
+                        class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-black bg-emerald-700 text-white shadow-xs transition"
+                    >
+                        <i data-lucide="image" class="w-3.5 h-3.5"></i>
+                        <span>Photos</span>
+                    </button>
+                    <button
+                        type="button"
+                        id="btnMode3D"
+                        role="tab"
+                        aria-selected="false"
+                        class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-black text-stone-600 hover:text-emerald-900 transition"
+                    >
+                        <i data-lucide="box" class="w-3.5 h-3.5"></i>
+                        <span>3D View</span>
+                    </button>
+                </div>
+                {% endif %}
+
                 <!-- Main Image Viewport -->
                 <div class="relative w-full aspect-square bg-stone-100 rounded-3xl border border-stone-200/90 shadow-inner flex flex-col items-center justify-center p-4 overflow-hidden group cursor-pointer" id="imageTrigger">
                     {% if product.image %}
@@ -70,18 +97,27 @@
                     </div>
                 </div>
 
+                {% if pack_3d %}
+                <!-- Interactive 3D Pack Viewport -->
+                <div
+                    id="pack3dViewport"
+                    class="hidden relative w-full aspect-square rounded-3xl border border-emerald-200 shadow-inner overflow-hidden bg-stone-100"
+                    aria-label="Interactive rotatable 3D product pack"
+                ></div>
+                {% endif %}
+
                 <!-- Interactive Gallery Thumbnails Strip (Up to 10 Photos) -->
                 {% if product.gallery_images.all %}
                 <div class="space-y-2">
                     <span class="text-[11px] font-bold uppercase tracking-wider text-stone-500 block">Product Gallery (Click to inspect)</span>
                     <div class="flex items-center gap-2.5 overflow-x-auto pb-2 scrollbar-thin">
                         {% if product.image %}
-                        <button type="button" onclick="switchMainImage('{{ product.image.url }}', this)" class="gallery-thumb-btn w-16 h-16 rounded-xl border-2 border-emerald-500 p-1 bg-stone-100 overflow-hidden shrink-0 transition focus:outline-none">
+                        <button type="button" onclick="switchMainImage('{{ product.image.url|escapejs }}', this)" class="gallery-thumb-btn w-16 h-16 rounded-xl border-2 border-emerald-500 p-1 bg-stone-100 overflow-hidden shrink-0 transition focus:outline-none">
                             <img src="{{ product.image.url }}" alt="{{ product.name }}" class="w-full h-full object-contain rounded-lg">
                         </button>
                         {% endif %}
                         {% for g_img in product.gallery_images.all %}
-                        <button type="button" onclick="switchMainImage('{{ g_img.image.url }}', this)" class="gallery-thumb-btn w-16 h-16 rounded-xl border border-stone-200 hover:border-emerald-500 p-1 bg-stone-100 overflow-hidden shrink-0 transition focus:outline-none">
+                        <button type="button" onclick="switchMainImage('{{ g_img.image.url|escapejs }}', this)" class="gallery-thumb-btn w-16 h-16 rounded-xl border border-stone-200 hover:border-emerald-500 p-1 bg-stone-100 overflow-hidden shrink-0 transition focus:outline-none">
                             <img src="{{ g_img.image.url }}" alt="Gallery view {{ forloop.counter }}" class="w-full h-full object-contain rounded-lg">
                         </button>
                         {% endfor %}
@@ -236,7 +272,7 @@
                             </button>
 
                             <a 
-                                href="tel:+233268229696" 
+                                href="tel:+233279355385" 
                                 class="py-3.5 px-5 rounded-xl bg-stone-900 hover:bg-stone-800 border border-stone-800 text-stone-200 font-bold text-xs transition flex items-center justify-center gap-2"
                             >
                                 <i data-lucide="phone" class="w-4 h-4 text-emerald-400"></i>
@@ -251,7 +287,7 @@
                             <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
                             <span>Edit Product</span>
                         </a>
-                        <a href="{% url 'catalog:admin_bulk_labels_pdf' %}?product_id={{ product.id }}&copies=1" target="_blank" class="inline-flex items-center gap-1.5 text-xs text-emerald-300 hover:text-emerald-200 font-bold transition">
+                        <a href="{% url 'catalog:admin_bulk_labels_pdf' %}?product_id={{ product.id }}&copies=1" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs text-emerald-300 hover:text-emerald-200 font-bold transition">
                             <i data-lucide="printer" class="w-3.5 h-3.5"></i>
                             <span>Print Hybrid Label (PDF)</span>
                         </a>
@@ -444,6 +480,75 @@
             });
         }
     });
+</script>
+{% endif %}
+
+{% if pack_3d %}
+{{ pack_3d|json_script:"pack3d-config" }}
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  }
+}
+</script>
+<script type="module">
+  const btnPhotos = document.getElementById('btnModePhotos');
+  const btn3D = document.getElementById('btnMode3D');
+  const imgBox = document.getElementById('imageTrigger');
+  const box3D = document.getElementById('pack3dViewport');
+  const cfgNode = document.getElementById('pack3d-config');
+
+  if (btnPhotos && btn3D && imgBox && box3D && cfgNode) {
+    const config = JSON.parse(cfgNode.textContent);
+    let viewer = null;
+    let loading = false;
+
+    const showPhotos = () => {
+      imgBox.classList.remove('hidden');
+      box3D.classList.add('hidden');
+      btnPhotos.classList.add('bg-emerald-700', 'text-white', 'shadow-xs');
+      btnPhotos.classList.remove('text-stone-600');
+      btnPhotos.setAttribute('aria-selected', 'true');
+      btn3D.classList.remove('bg-emerald-700', 'text-white', 'shadow-xs');
+      btn3D.classList.add('text-stone-600');
+      btn3D.setAttribute('aria-selected', 'false');
+    };
+
+    const show3D = async () => {
+      imgBox.classList.add('hidden');
+      box3D.classList.remove('hidden');
+      btn3D.classList.add('bg-emerald-700', 'text-white', 'shadow-xs');
+      btn3D.classList.remove('text-stone-600');
+      btn3D.setAttribute('aria-selected', 'true');
+      btnPhotos.classList.remove('bg-emerald-700', 'text-white', 'shadow-xs');
+      btnPhotos.classList.add('text-stone-600');
+      btnPhotos.setAttribute('aria-selected', 'false');
+
+      if (viewer) {
+        requestAnimationFrame(() => viewer.resize());
+        return;
+      }
+      if (loading) return;
+      loading = true;
+      try {
+        const mod = await import("{% static 'js/pack3d.js' %}");
+        viewer = mod.mountWellfulPack3D(box3D, { ...config, onFallback: showPhotos });
+      } catch (err) {
+        box3D.textContent = '';
+        const msg = document.createElement('div');
+        msg.className = 'w-full h-full flex items-center justify-center p-6 text-center text-xs font-bold text-stone-600';
+        msg.textContent = 'Could not load 3D viewer. Please check your connection or use Photos view.';
+        box3D.appendChild(msg);
+      } finally {
+        loading = false;
+      }
+    };
+
+    btnPhotos.addEventListener('click', showPhotos);
+    btn3D.addEventListener('click', show3D);
+  }
 </script>
 {% endif %}
 {% endblock %}

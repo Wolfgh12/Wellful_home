@@ -17,7 +17,9 @@ from reportlab.pdfgen import canvas
 from django.core.cache import cache
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import render, get_object_or_404, redirect
+from django.templatetags.static import static
 from django.urls import reverse
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.views.decorators.http import require_GET, require_POST
@@ -175,8 +177,37 @@ def product_detail(request, slug):
         'product': product,
         'related_products': related_products,
         'order_form': order_form,
+        'pack_3d': _get_product_3d_config(product),
     }
     return render(request, 'catalog/product_detail.html', context)
+
+
+def _get_product_3d_config(product):
+    """Return 3D viewer config for Wellfulcare Adult Briefs (M, L, XL), or None."""
+    haystack = re.sub(r'[\-_/]+', ' ', f"{product.slug} {product.name} {product.sku}".lower())
+    is_brief = 'diaper' in haystack or 'brief' in haystack
+    if not is_brief:
+        return None
+
+    size_key = None
+    if re.search(r'\b(xl|extra\s*large)\b', haystack):
+        size_key = 'xl'
+    elif re.search(r'\b(l|large)\b', haystack):
+        size_key = 'l'
+    elif re.search(r'\b(m|medium)\b', haystack):
+        size_key = 'm'
+    if not size_key:
+        return None
+
+    return {
+        'size': size_key,
+        'maskBarcode': False,
+        'textures': {
+            'm': static('images/products/3d/wellfulcare-m.jpg'),
+            'l': static('images/products/3d/wellfulcare-l.jpg'),
+            'xl': static('images/products/3d/wellfulcare-xl.jpg'),
+        },
+    }
 
 
 @login_required
