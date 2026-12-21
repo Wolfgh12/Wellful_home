@@ -33,7 +33,7 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
         
         <!-- Category Filter Pills -->
-        <div class="flex flex-wrap gap-2 pb-6 border-b border-stone-200">
+        <div class="flex items-center gap-2 overflow-x-auto pb-4 sm:flex-wrap sm:overflow-visible -mx-4 px-4 sm:mx-0 sm:px-0 border-b border-stone-200">
             {% for cat in categories %}
                 {% if cat.is_locked %}
                 <span 
@@ -61,12 +61,12 @@
 
         <!-- All Products Grid -->
         <div>
-            <div class="flex items-center justify-between pb-6 mb-6 border-b border-stone-200">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 pb-5 mb-6 border-b border-stone-200">
                 <h2 class="text-lg font-bold text-stone-900">All Active Inventory</h2>
-                <span class="text-xs text-stone-500">{{ products|length }} items available nationwide</span>
+                <span class="text-xs text-stone-500 whitespace-nowrap">{{ products|length }} items available nationwide</span>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
                 {% for product in products %}
                 <div class="bg-stone-50 border border-stone-200 hover:border-emerald-500/60 hover:shadow-lg rounded-2xl p-5 flex flex-col justify-between transition-all duration-200 group">
                     <div class="space-y-3.5">
@@ -104,14 +104,14 @@
                         </p>
                     </div>
 
-                    <div class="pt-5 mt-5 border-t border-stone-200/80 flex items-center justify-between">
-                        <div>
+                    <div class="pt-5 mt-5 border-t border-stone-200/80 flex items-center justify-between gap-3">
+                        <div class="min-w-0">
                             <span class="text-[10px] font-bold uppercase tracking-wider text-stone-400 block">Price</span>
-                            <span class="text-lg font-black text-brand-950">GHS {{ product.price_ghs }}</span>
+                            <span class="text-lg font-black text-brand-950 whitespace-nowrap">GHS {{ product.price_ghs }}</span>
                         </div>
                         <a 
                             href="{% url 'catalog:product_detail' product.slug %}" 
-                            class="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl bg-brand-900 hover:bg-brand-800 text-white text-xs font-bold transition shadow-sm"
+                            class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-brand-900 hover:bg-emerald-800 text-white text-xs font-bold transition shadow-sm whitespace-nowrap shrink-0"
                         >
                             <span>View Specs</span>
                             <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>

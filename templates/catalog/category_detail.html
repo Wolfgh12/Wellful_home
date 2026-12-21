@@ -4,20 +4,20 @@
 
 {% block content %}
 <!-- Pillar Header Section -->
-<section class="bg-gradient-to-b from-stone-100 via-stone-50 to-white border-b border-stone-200/80 pt-12 pb-16">
+<section class="bg-gradient-to-b from-stone-100 via-stone-50 to-white border-b border-stone-200/80 pt-7 pb-10 sm:pt-12 sm:pb-16">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         <!-- Breadcrumb -->
-        <nav class="flex items-center space-x-2 text-xs font-semibold text-stone-500 mb-6">
+        <nav class="flex items-center space-x-2 text-xs font-semibold text-stone-500 mb-5 overflow-x-auto whitespace-nowrap">
             <a href="{% url 'home' %}" class="hover:text-emerald-700 transition">Home</a>
-            <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-stone-400"></i>
+            <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-stone-400 shrink-0"></i>
             <a href="{% url 'catalog:product_list' %}" class="hover:text-emerald-700 transition">Catalog</a>
-            <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-stone-400"></i>
-            <span class="text-stone-900">{{ category.name }}</span>
+            <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-stone-400 shrink-0"></i>
+            <span class="text-stone-900 truncate">{{ category.name }}</span>
         </nav>
 
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            <div class="lg:col-span-8 space-y-4">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-center">
+            <div class="lg:col-span-8 space-y-3 sm:space-y-4">
                 <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100/70 border border-emerald-200 text-emerald-900 text-xs font-bold tracking-wide">
                     <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
                     {{ category.get_pillar_type_display }}
@@ -25,13 +25,13 @@
                 <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black text-brand-950 tracking-tight">
                     {{ category.name }}
                 </h1>
-                <p class="text-base sm:text-lg text-stone-600 leading-relaxed max-w-3xl">
+                <p class="text-sm sm:text-lg text-stone-600 leading-relaxed max-w-3xl">
                     {{ category.description }}
                 </p>
             </div>
 
-            <div class="lg:col-span-4 flex lg:justify-end">
-                <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-3xl bg-brand-900 text-white flex items-center justify-center shadow-xl border border-brand-800">
+            <div class="hidden lg:flex lg:col-span-4 justify-end">
+                <div class="w-28 h-28 rounded-3xl bg-brand-900 text-white flex items-center justify-center shadow-xl border border-brand-800">
                     <i data-lucide="{{ category.icon|default:'package' }}" class="w-12 h-12 text-emerald-400"></i>
                 </div>
             </div>
@@ -41,13 +41,26 @@
 </section>
 
 <!-- Main Catalog Content -->
-<section class="py-16 bg-white min-h-[500px]">
+<section class="py-8 sm:py-16 bg-white min-h-[500px]">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10">
 
-            <!-- Sidebar Pillar Switcher -->
-            <aside class="lg:col-span-3">
-                <div class="bg-stone-50 border border-stone-200/80 rounded-3xl p-6 sticky top-28 space-y-4">
+            <!-- Sidebar Pillar Switcher (Horizontal pills on mobile, sticky sidebar on desktop) -->
+            <aside class="lg:col-span-3 min-w-0">
+                <!-- Mobile Scrollable Pillar Bar -->
+                <div class="lg:hidden flex items-center gap-2 overflow-x-auto pb-2 -mx-4 px-4">
+                    {% for cat in all_categories %}
+                    <a
+                        href="{% url 'catalog:category_detail' cat.slug %}"
+                        class="shrink-0 whitespace-nowrap px-4 py-2 rounded-full text-xs font-bold border transition {% if cat.slug == category.slug %}bg-brand-900 text-white border-brand-900 shadow-sm{% else %}bg-stone-50 text-stone-700 border-stone-200 hover:bg-stone-100{% endif %}"
+                    >
+                        {{ cat.name }}
+                    </a>
+                    {% endfor %}
+                </div>
+
+                <!-- Desktop Sticky Sidebar -->
+                <div class="hidden lg:block bg-stone-50 border border-stone-200/80 rounded-3xl p-6 sticky top-28 space-y-4">
                     <h3 class="text-xs font-black uppercase tracking-wider text-stone-400 pb-2 border-b border-stone-200">
                         All 7 Care Pillars
                     </h3>
@@ -149,17 +162,16 @@
 
                 <!-- Physical Hardware Products Section (Suppressed for Wellful Trace) -->
                 {% if products or category.pillar_type != 'DEPOSITORY' and category.slug != 'wellful-trace' and 'trace' not in category.slug and category.slug != 'wellful-data' and 'data' not in category.slug %}
-                <div class="flex items-center justify-between pb-6 mb-6 border-b border-stone-200">
-                <div class="flex items-center justify-between pb-6 mb-6 border-b border-stone-200">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-5 mb-6 border-b border-stone-200">
                     <div>
                         <h2 class="text-lg font-bold text-stone-900">Available Products</h2>
                         <span class="text-xs text-stone-500">{{ products|length }} active items in {{ category.name }}</span>
                     </div>
-                    <div class="text-xs font-semibold text-stone-500">
+                    <div class="text-xs font-semibold text-stone-500 whitespace-nowrap">
                         Prices in Ghanaian Cedis (GHS)
                     </div>
                 </div>
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5 sm:gap-6">
                     {% for product in products %}
                     <div class="bg-stone-50 border border-stone-200 hover:border-emerald-500/60 hover:shadow-lg rounded-2xl p-5 flex flex-col justify-between transition-all duration-200 group">
                         <div class="space-y-3.5">
@@ -179,12 +191,12 @@
                             </a>
 
                             <!-- Header tags -->
-                            <div class="flex items-center justify-between text-[11px] font-bold pt-1">
-                                <span class="text-stone-400 uppercase tracking-wider">SKU: {{ product.sku }}</span>
+                            <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] font-bold pt-1">
+                                <span class="text-stone-400 uppercase tracking-wider whitespace-nowrap">SKU: {{ product.sku }}</span>
                                 {% if product.stock_quantity > 0 %}
-                                    <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold">In Stock</span>
+                                    <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold whitespace-nowrap shrink-0">In Stock</span>
                                 {% else %}
-                                    <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold">Backorder</span>
+                                    <span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold whitespace-nowrap shrink-0">Backorder</span>
                                 {% endif %}
                             </div>
 
@@ -200,14 +212,14 @@
                         </div>
 
                         <!-- Price and Action -->
-                        <div class="pt-4 mt-4 border-t border-stone-200/80 flex items-center justify-between">
-                            <div>
+                        <div class="pt-4 mt-4 border-t border-stone-200/80 flex items-center justify-between gap-3">
+                            <div class="min-w-0">
                                 <span class="text-[10px] font-bold uppercase tracking-wider text-stone-400 block">Price</span>
-                                <span class="text-lg font-black text-brand-950">GHS {{ product.price_ghs }}</span>
+                                <span class="text-lg font-black text-brand-950 whitespace-nowrap">GHS {{ product.price_ghs }}</span>
                             </div>
                             <a 
                                 href="{% url 'catalog:product_detail' product.slug %}" 
-                                class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brand-900 hover:bg-emerald-800 text-white text-xs font-bold transition shadow-sm"
+                                class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-brand-900 hover:bg-emerald-800 text-white text-xs font-bold transition shadow-sm whitespace-nowrap shrink-0"
                             >
                                 <span>View Specs</span>
                                 <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
