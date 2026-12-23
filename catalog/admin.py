@@ -36,6 +36,7 @@ class ProductAdmin(admin.ModelAdmin):
         'name',
         'category',
         'sku',
+        'has_video',
         'price_ghs',
         'stock_quantity',
         'is_active',
@@ -44,17 +45,17 @@ class ProductAdmin(admin.ModelAdmin):
     list_filter = ('category', 'is_active', 'is_featured', 'created_at')
     search_fields = ('name', 'sku', 'description')
     prepopulated_fields = {'slug': ('name',)}
-    readonly_fields = ('image_preview', 'created_at', 'updated_at')
+    readonly_fields = ('image_preview', 'video_preview', 'created_at', 'updated_at')
     list_editable = ('price_ghs', 'stock_quantity', 'is_active', 'is_featured')
     list_per_page = 20
 
     fieldsets = (
         ("Pillar & Categorization", {
-            'fields': ('category', 'sku', 'name', 'slug', 'availability_status') if False else ('category', 'sku', 'name', 'slug')
+            'fields': ('category', 'sku', 'name', 'slug', 'highlight_badge')
         }),
         ("Product Media", {
-            'fields': ('image', 'image_preview'),
-            'description': "Upload high-resolution photography for this item."
+            'fields': ('image', 'image_preview', 'video', 'video_preview'),
+            'description': "Upload high-resolution photography and an optional MP4 preview video (max 30 MB)."
         }),
         ("Pricing & Stock Levels", {
             'fields': ('price_ghs', 'stock_quantity', 'is_active', 'is_featured')
@@ -86,6 +87,20 @@ class ProductAdmin(admin.ModelAdmin):
             )
         return "Upload an image and save to see preview."
     image_preview.short_description = "Current Preview"
+
+    def has_video(self, obj):
+        return bool(obj.video)
+    has_video.boolean = True
+    has_video.short_description = "Video"
+
+    def video_preview(self, obj):
+        if obj.video:
+            return format_html(
+                '<video src="{}" controls playsinline preload="none" controlsList="nodownload" style="max-height: 200px; max-width: 280px; border-radius: 12px; background: #0c0a09; border: 1px solid #d1d5db;"></video>',
+                obj.video.url
+            )
+        return "Upload an MP4 video and save to see preview."
+    video_preview.short_description = "Video Preview"
 
 
 class OrderItemInline(admin.TabularInline):

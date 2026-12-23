@@ -26,9 +26,9 @@
 
             <!-- Left Column: Imagery Viewport with Click-to-Enlarge -->
             <div class="lg:col-span-5 lg:sticky lg:top-24 space-y-3 sm:space-y-4 min-w-0">
-                {% if pack_3d %}
-                <!-- Photos / Interactive 3D Pack Toggle -->
-                <div class="grid grid-cols-2 sm:inline-flex w-full sm:w-auto items-center gap-1 p-1 rounded-2xl bg-stone-100 border border-stone-200/90 shadow-xs" role="tablist" aria-label="Product display mode">
+                {% if product.video or pack_3d %}
+                <!-- Photos / Video / Interactive 3D Pack Toggle -->
+                <div class="grid {% if product.video and pack_3d %}grid-cols-3{% else %}grid-cols-2{% endif %} sm:inline-flex w-full sm:w-auto items-center gap-1 p-1 rounded-2xl bg-stone-100 border border-stone-200/90 shadow-xs" role="tablist" aria-label="Product display mode">
                     <button
                         type="button"
                         id="btnModePhotos"
@@ -39,6 +39,19 @@
                         <i data-lucide="image" class="w-3.5 h-3.5"></i>
                         <span>Photos</span>
                     </button>
+                    {% if product.video %}
+                    <button
+                        type="button"
+                        id="btnModeVideo"
+                        role="tab"
+                        aria-selected="false"
+                        class="inline-flex items-center justify-center gap-1.5 min-h-[42px] px-4 py-2 rounded-xl text-xs font-black text-stone-600 hover:text-emerald-900 transition"
+                    >
+                        <i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i>
+                        <span>Video</span>
+                    </button>
+                    {% endif %}
+                    {% if pack_3d %}
                     <button
                         type="button"
                         id="btnMode3D"
@@ -49,6 +62,7 @@
                         <i data-lucide="box" class="w-3.5 h-3.5"></i>
                         <span>3D View</span>
                     </button>
+                    {% endif %}
                 </div>
                 {% endif %}
 
@@ -89,6 +103,11 @@
                                 Backorder Available
                             </span>
                         {% endif %}
+                        {% if product.highlight_badge %}
+                            <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-amber-400 text-stone-950 text-[11px] font-black shadow-md border border-amber-300">
+                                <i data-lucide="badge-check" class="w-3.5 h-3.5 shrink-0"></i> {{ product.highlight_badge }}
+                            </span>
+                        {% endif %}
                         {% if product.is_featured %}
                             <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-brand-950 text-emerald-300 text-[11px] font-bold shadow-md border border-emerald-500/30">
                                 <i data-lucide="award" class="w-3 h-3"></i> Core Priority Gear
@@ -96,6 +115,36 @@
                         {% endif %}
                     </div>
                 </div>
+
+                {% if product.video %}
+                <!-- Product Preview Video Viewport -->
+                <div
+                    id="productVideoViewport"
+                    class="hidden relative w-full aspect-square sm:aspect-auto sm:h-[420px] lg:h-[440px] rounded-2xl sm:rounded-3xl border border-emerald-200 shadow-inner overflow-hidden bg-stone-950 items-center justify-center"
+                    aria-label="Product preview video"
+                >
+                    <video
+                        id="productVideoPlayer"
+                        class="w-full h-full object-contain bg-stone-950"
+                        controls
+                        playsinline
+                        preload="none"
+                        controlsList="nodownload"
+                        disablePictureInPicture
+                        {% if product.image %}poster="{{ product.image.url }}"{% endif %}
+                    >
+                        <source src="{{ product.video.url }}" type="video/mp4">
+                    </video>
+                    <div
+                        id="productVideoError"
+                        class="hidden absolute inset-0 bg-stone-950/90 text-stone-200 p-6 flex-col items-center justify-center text-center gap-2"
+                    >
+                        <i data-lucide="video-off" class="w-8 h-8 text-emerald-400"></i>
+                        <p class="text-sm font-bold text-white">Video preview is currently unavailable.</p>
+                        <p class="text-xs text-stone-400 max-w-xs">Switch back to Photos or message us on WhatsApp for the clip.</p>
+                    </div>
+                </div>
+                {% endif %}
 
                 {% if pack_3d %}
                 <!-- Interactive 3D Pack Viewport -->
@@ -144,6 +193,15 @@
                         {{ product.name }}
                     </h1>
 
+                    {% if product.highlight_badge %}
+                    <div class="mb-2.5">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-amber-100 border border-amber-300 text-amber-950 text-xs font-black tracking-wide">
+                            <i data-lucide="badge-check" class="w-3.5 h-3.5 text-amber-700 shrink-0"></i>
+                            <span>{{ product.highlight_badge }}</span>
+                        </span>
+                    </div>
+                    {% endif %}
+
                     <div class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3 pb-4 border-b border-stone-200">
                         <span class="text-2xl sm:text-3xl font-black text-brand-950 tracking-tight">GHS {{ product.price_ghs }}</span>
                         <span class="text-xs text-stone-500 font-semibold">Taxes included. Delivery calculated at inquiry.</span>
@@ -179,7 +237,7 @@
                         <i data-lucide="shield-check" class="w-5 h-5 shrink-0 text-emerald-700"></i>
                         <div class="min-w-0">
                             <span class="text-xs sm:text-[11px] font-bold text-stone-900 block">Tested &amp; Verified</span>
-                            <span class="text-[11px] sm:text-[10px] text-stone-500 block">Built for Ghana Grid &amp; Homes</span>
+                            <span class="text-[11px] sm:text-[10px] text-stone-500 block">{% if product.category.pillar_type == 'FOOTWEAR' %}Quality-Checked Stock{% else %}Built for Ghana Grid &amp; Homes{% endif %}</span>
                         </div>
                     </div>
                     <div class="p-3 sm:p-3.5 rounded-2xl bg-stone-50 border border-stone-200/70 flex sm:flex-col items-center sm:text-center gap-3 sm:gap-1">
@@ -190,10 +248,10 @@
                         </div>
                     </div>
                     <div class="p-3 sm:p-3.5 rounded-2xl bg-stone-50 border border-stone-200/70 flex sm:flex-col items-center sm:text-center gap-3 sm:gap-1">
-                        <i data-lucide="wrench" class="w-5 h-5 shrink-0 text-emerald-700"></i>
+                        <i data-lucide="{% if product.category.pillar_type == 'FOOTWEAR' %}package-check{% else %}wrench{% endif %}" class="w-5 h-5 shrink-0 text-emerald-700"></i>
                         <div class="min-w-0">
-                            <span class="text-xs sm:text-[11px] font-bold text-stone-900 block">Setup Available</span>
-                            <span class="text-[11px] sm:text-[10px] text-stone-500 block">Full Installation Support</span>
+                            <span class="text-xs sm:text-[11px] font-bold text-stone-900 block">{% if product.category.pillar_type == 'FOOTWEAR' %}Wholesale &amp; Dispatch{% else %}Setup Available{% endif %}</span>
+                            <span class="text-[11px] sm:text-[10px] text-stone-500 block">{% if product.category.pillar_type == 'FOOTWEAR' %}Direct Accra Depot Support{% else %}Full Installation Support{% endif %}</span>
                         </div>
                     </div>
                 </div>
@@ -283,7 +341,7 @@
 
                     <div id="miniCartEmpty" class="px-5 py-6 text-center space-y-1">
                         <p class="text-xs font-bold text-stone-700">Your basket is empty.</p>
-                        <p class="text-[11px] text-stone-500">Pick a quantity above and tap <strong>Add to Basket</strong>. You can mix sizes (M, L, XL) across products and send one WhatsApp order.</p>
+                        <p class="text-[11px] text-stone-500">Pick a quantity above and tap <strong>Add to Basket</strong>. You can mix sizes and items across products and send one WhatsApp order.</p>
                     </div>
 
                     <div id="miniCartFooter" class="hidden px-4 sm:px-5 py-3.5 bg-emerald-50/60 border-t border-emerald-200/80 flex flex-wrap items-center justify-between gap-2.5">
@@ -552,6 +610,8 @@
     function switchMainImage(imgUrl, btnElement) {
         const productMainImg = document.getElementById('productMainImg');
         const enlargedImg = document.getElementById('enlargedImg');
+
+        window.dispatchEvent(new CustomEvent('wellful:show-photos'));
 
         if (productMainImg) {
             productMainImg.src = imgUrl;
@@ -1080,6 +1140,100 @@
     })();
 </script>
 
+{% if product.video or pack_3d %}
+<script>
+  (function () {
+    const btnPhotos = document.getElementById('btnModePhotos');
+    const btnVideo = document.getElementById('btnModeVideo');
+    const btn3D = document.getElementById('btnMode3D');
+    const imgBox = document.getElementById('imageTrigger');
+    const videoBox = document.getElementById('productVideoViewport');
+    const videoPlayer = document.getElementById('productVideoPlayer');
+    const videoError = document.getElementById('productVideoError');
+    const box3D = document.getElementById('pack3dViewport');
+
+    if (!btnPhotos || !imgBox) return;
+
+    const tabs = [btnPhotos, btnVideo, btn3D].filter(Boolean);
+
+    function setActiveTab(activeBtn) {
+      tabs.forEach((btn) => {
+        const isActive = btn === activeBtn;
+        btn.classList.toggle('bg-emerald-700', isActive);
+        btn.classList.toggle('text-white', isActive);
+        btn.classList.toggle('shadow-xs', isActive);
+        btn.classList.toggle('text-stone-600', !isActive);
+        btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+      });
+    }
+
+    function pauseVideo() {
+      if (videoPlayer && !videoPlayer.paused) {
+        videoPlayer.pause();
+      }
+    }
+
+    function showPhotos() {
+      pauseVideo();
+      imgBox.classList.remove('hidden');
+      if (videoBox) {
+        videoBox.classList.add('hidden');
+        videoBox.classList.remove('flex');
+      }
+      if (box3D) box3D.classList.add('hidden');
+      setActiveTab(btnPhotos);
+    }
+
+    function showVideo() {
+      if (!btnVideo || !videoBox) return;
+      imgBox.classList.add('hidden');
+      if (box3D) box3D.classList.add('hidden');
+      videoBox.classList.remove('hidden');
+      videoBox.classList.add('flex');
+      if (videoError) {
+        videoError.classList.add('hidden');
+        videoError.classList.remove('flex');
+      }
+      setActiveTab(btnVideo);
+      if (videoPlayer) {
+        const playPromise = videoPlayer.play();
+        if (playPromise && typeof playPromise.catch === 'function') {
+          playPromise.catch(() => {});
+        }
+      }
+    }
+
+    function show3D() {
+      if (!btn3D || !box3D) return;
+      pauseVideo();
+      imgBox.classList.add('hidden');
+      if (videoBox) {
+        videoBox.classList.add('hidden');
+        videoBox.classList.remove('flex');
+      }
+      box3D.classList.remove('hidden');
+      setActiveTab(btn3D);
+      window.dispatchEvent(new CustomEvent('wellful:show-3d'));
+    }
+
+    if (videoPlayer) {
+      videoPlayer.addEventListener('contextmenu', (e) => e.preventDefault());
+      videoPlayer.addEventListener('error', () => {
+        if (videoError) {
+          videoError.classList.remove('hidden');
+          videoError.classList.add('flex');
+        }
+      });
+    }
+
+    btnPhotos.addEventListener('click', showPhotos);
+    if (btnVideo) btnVideo.addEventListener('click', showVideo);
+    if (btn3D) btn3D.addEventListener('click', show3D);
+    window.addEventListener('wellful:show-photos', showPhotos);
+  })();
+</script>
+{% endif %}
+
 {% if pack_3d %}
 {{ pack_3d|json_script:"pack3d-config" }}
 <script type="importmap">
@@ -1091,38 +1245,19 @@
 }
 </script>
 <script type="module">
-  const btnPhotos = document.getElementById('btnModePhotos');
-  const btn3D = document.getElementById('btnMode3D');
-  const imgBox = document.getElementById('imageTrigger');
   const box3D = document.getElementById('pack3dViewport');
   const cfgNode = document.getElementById('pack3d-config');
 
-  if (btnPhotos && btn3D && imgBox && box3D && cfgNode) {
+  if (box3D && cfgNode) {
     const config = JSON.parse(cfgNode.textContent);
     let viewer = null;
     let loading = false;
 
-    const showPhotos = () => {
-      imgBox.classList.remove('hidden');
-      box3D.classList.add('hidden');
-      btnPhotos.classList.add('bg-emerald-700', 'text-white', 'shadow-xs');
-      btnPhotos.classList.remove('text-stone-600');
-      btnPhotos.setAttribute('aria-selected', 'true');
-      btn3D.classList.remove('bg-emerald-700', 'text-white', 'shadow-xs');
-      btn3D.classList.add('text-stone-600');
-      btn3D.setAttribute('aria-selected', 'false');
+    const fallbackToPhotos = () => {
+      window.dispatchEvent(new CustomEvent('wellful:show-photos'));
     };
 
-    const show3D = async () => {
-      imgBox.classList.add('hidden');
-      box3D.classList.remove('hidden');
-      btn3D.classList.add('bg-emerald-700', 'text-white', 'shadow-xs');
-      btn3D.classList.remove('text-stone-600');
-      btn3D.setAttribute('aria-selected', 'true');
-      btnPhotos.classList.remove('bg-emerald-700', 'text-white', 'shadow-xs');
-      btnPhotos.classList.add('text-stone-600');
-      btnPhotos.setAttribute('aria-selected', 'false');
-
+    window.addEventListener('wellful:show-3d', async () => {
       if (viewer) {
         requestAnimationFrame(() => viewer.resize());
         return;
@@ -1131,7 +1266,7 @@
       loading = true;
       try {
         const mod = await import("{% static 'js/pack3d.js' %}?v=2");
-        viewer = mod.mountWellfulPack3D(box3D, { ...config, onFallback: showPhotos });
+        viewer = mod.mountWellfulPack3D(box3D, { ...config, onFallback: fallbackToPhotos });
       } catch (err) {
         box3D.textContent = '';
         const msg = document.createElement('div');
@@ -1141,10 +1276,7 @@
       } finally {
         loading = false;
       }
-    };
-
-    btnPhotos.addEventListener('click', showPhotos);
-    btn3D.addEventListener('click', show3D);
+    });
   }
 </script>
 {% endif %}

@@ -1,7 +1,18 @@
 import uuid
 from django.conf import settings
+from django.core.exceptions import ValidationError
+from django.core.validators import FileExtensionValidator
 from django.db import models
 from django.utils.text import slugify
+
+
+def validate_video_file_size(value):
+    """Limit newly uploaded product preview videos to 30 MB."""
+    max_mb = 30
+    if not value or getattr(value, '_committed', False):
+        return
+    if getattr(value, 'size', 0) > max_mb * 1024 * 1024:
+        raise ValidationError(f"Video file size must be {max_mb} MB or less.")
 
 
 class Category(models.Model):
@@ -79,7 +90,22 @@ class Product(models.Model):
         db_index=True,
         help_text="Code 128 / EAN / UPC barcode. Leave blank to auto-generate."
     )
+    highlight_badge = models.CharField(
+        max_length=80,
+        blank=True,
+        help_text="Optional badge shown on the product card and page (e.g. Strictly for High School Students)."
+    )
     image = models.ImageField(upload_to='products/%Y/%m/', blank=True, null=True)
+    video = models.FileField(
+        upload_to='videos/',
+        blank=True,
+        null=True,
+        validators=[
+            FileExtensionValidator(allowed_extensions=['mp4']),
+            validate_video_file_size,
+        ],
+        help_text="Optional short MP4 preview video (shows a Video tab on the product page)."
+    )
     description = models.TextField()
     specifications = models.JSONField(
         default=dict, 
