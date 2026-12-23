@@ -23,16 +23,18 @@ class ProductCreateForm(forms.ModelForm):
     class Meta:
         model = Product
         fields = [
-            'category', 
-            'name', 
+            'category',
+            'name',
             'sku',
             'barcode',
+            'highlight_badge',
             'image',
-            'price_ghs', 
-            'stock_quantity', 
-            'description', 
+            'video',
+            'price_ghs',
+            'stock_quantity',
+            'description',
             'specifications',
-            'is_active', 
+            'is_active',
             'is_featured'
         ]
         widgets = {
@@ -51,7 +53,16 @@ class ProductCreateForm(forms.ModelForm):
                 'class': 'bg-stone-950 border border-stone-700 text-stone-200 rounded-xl px-4 py-2.5 text-xs w-full focus:ring-1 focus:ring-emerald-500 focus:outline-none font-mono',
                 'placeholder': 'Leave blank to auto-generate (e.g. WF4829103847) or scan existing'
             }),
+            'highlight_badge': forms.TextInput(attrs={
+                'class': 'bg-stone-950 border border-stone-700 text-stone-200 rounded-xl px-4 py-2.5 text-xs w-full focus:ring-1 focus:ring-emerald-500 focus:outline-none',
+                'placeholder': 'Optional badge (e.g. Strictly for High School Students)'
+            }),
             'image': forms.FileInput(attrs={
+                'accept': 'image/jpeg,image/png,image/webp',
+                'class': 'bg-stone-950 border border-stone-700 text-stone-300 rounded-xl px-4 py-2 text-xs w-full focus:ring-1 focus:ring-emerald-500 file:mr-4 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-600 file:text-white hover:file:bg-emerald-500'
+            }),
+            'video': forms.FileInput(attrs={
+                'accept': 'video/mp4,.mp4',
                 'class': 'bg-stone-950 border border-stone-700 text-stone-300 rounded-xl px-4 py-2 text-xs w-full focus:ring-1 focus:ring-emerald-500 file:mr-4 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-600 file:text-white hover:file:bg-emerald-500'
             }),
             'price_ghs': forms.NumberInput(attrs={

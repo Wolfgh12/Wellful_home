@@ -126,6 +126,15 @@
                                 {{ form.barcode }}
                                 <p class="text-[10px] text-stone-500 mt-1">Leave blank to auto-generate a scannable Wellful barcode.</p>
                             </div>
+
+                            <!-- Optional Highlight Badge -->
+                            <div class="space-y-1.5 sm:col-span-2">
+                                <label for="{{ form.highlight_badge.id_for_label }}" class="text-xs font-bold text-stone-300 block">
+                                    Highlight Badge (Optional)
+                                </label>
+                                {{ form.highlight_badge }}
+                                <p class="text-[10px] text-stone-500 mt-1">Shown on cards and detail pages (e.g., Strictly for High School Students).</p>
+                            </div>
                         </div>
                     </div>
 
@@ -306,6 +315,42 @@
                         {% endif %}
                     </div>
 
+                    <!-- Product Preview Video Upload (MP4, Max 30 MB) -->
+                    <div class="bg-stone-900/90 border border-stone-800 rounded-3xl p-6 shadow-xl space-y-4">
+                        <div class="flex items-center justify-between pb-2 border-b border-stone-800">
+                            <h3 class="text-sm font-black uppercase tracking-wider text-white flex items-center gap-2">
+                                <i data-lucide="video" class="w-4 h-4 text-emerald-400"></i>
+                                <span>Product Video</span>
+                            </h3>
+                            <span class="text-[10px] font-bold text-stone-500 uppercase">MP4 &bull; Max 30MB</span>
+                        </div>
+
+                        <div class="aspect-video w-full rounded-2xl bg-stone-950 border border-stone-800 overflow-hidden flex items-center justify-center relative">
+                            <video
+                                id="videoPreview"
+                                src="{% if is_edit and product.video %}{{ product.video.url }}{% endif %}"
+                                controls
+                                playsinline
+                                preload="none"
+                                controlsList="nodownload"
+                                disablePictureInPicture
+                                class="{% if not is_edit or not product.video %}hidden{% endif %} w-full h-full object-contain bg-stone-950"
+                            ></video>
+                            <div id="videoPlaceholder" class="{% if is_edit and product.video %}hidden{% endif %} space-y-1.5 text-center p-4">
+                                <i data-lucide="film" class="w-6 h-6 text-stone-500 mx-auto"></i>
+                                <span class="text-xs font-bold text-stone-300 block">No video attached</span>
+                                <span class="text-[10px] text-stone-500 block">Shows a Video tab on the product page.</span>
+                            </div>
+                        </div>
+
+                        <div class="space-y-1">
+                            {{ form.video }}
+                            {% if is_edit and product.video %}
+                            <p class="text-[10px] text-emerald-300/90 font-mono truncate pt-1">Current: {{ product.video.name }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+
                     {% if is_edit and product %}
                     <!-- Live Hybrid Barcode & Product QR Label Card -->
                     <div class="bg-stone-900/90 border border-emerald-500/30 rounded-3xl p-6 shadow-xl space-y-4">
@@ -395,21 +440,40 @@
 
 <script>
     // Live Image Preview Controller
-    const imageInput = document.querySelector('input[type="file"]');
+    const imageInput = document.getElementById('{{ form.image.id_for_label }}');
     const imagePreview = document.getElementById('imagePreview');
     const uploadPlaceholder = document.getElementById('uploadPlaceholder');
+    let previewObjectUrl = null;
 
     if (imageInput) {
         imageInput.addEventListener('change', function(e) {
             const file = e.target.files[0];
             if (file) {
-                const reader = new FileReader();
-                reader.onload = function(event) {
-                    imagePreview.src = event.target.result;
-                    imagePreview.classList.remove('hidden');
-                    uploadPlaceholder.classList.add('hidden');
-                };
-                reader.readAsDataURL(file);
+                if (previewObjectUrl) URL.revokeObjectURL(previewObjectUrl);
+                previewObjectUrl = URL.createObjectURL(file);
+                imagePreview.src = previewObjectUrl;
+                imagePreview.classList.remove('hidden');
+                uploadPlaceholder.classList.add('hidden');
+            }
+        });
+    }
+
+    // Live Video Preview Controller
+    const videoInput = document.getElementById('{{ form.video.id_for_label }}');
+    const videoPreview = document.getElementById('videoPreview');
+    const videoPlaceholder = document.getElementById('videoPlaceholder');
+    let videoObjectUrl = null;
+
+    if (videoInput && videoPreview) {
+        videoInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                if (videoObjectUrl) URL.revokeObjectURL(videoObjectUrl);
+                videoObjectUrl = URL.createObjectURL(file);
+                videoPreview.src = videoObjectUrl;
+                videoPreview.classList.remove('hidden');
+                if (videoPlaceholder) videoPlaceholder.classList.add('hidden');
+                videoPreview.load();
             }
         });
     }
