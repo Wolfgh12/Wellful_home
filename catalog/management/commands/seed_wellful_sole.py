@@ -103,6 +103,105 @@ SHOES = [
             "Supply": "Wholesale Carton & Direct Order",
         },
     },
+    {
+        "sku": "WFS-LD-05",
+        "slug": "wellful-sole-ladies-floral-ankle-strap-sandal",
+        "name": "Wellful Sole — Ladies Floral Ankle-Strap Sandal",
+        "highlight_badge": "Ladies Collection",
+        "price_ghs": Decimal("180.00"),  # Placeholder — set real GHS price in Admin
+        "stock_quantity": 0,
+        "image_filename": "shoe5.webp",
+        "video_filename": "shoe5.mp4",
+        "description": (
+            "Comfortable ladies' everyday black ankle-strap sandal accented with a subtle "
+            "floral detail, adjustable gold-tone buckle, contrast-stitched cushioned footbed, "
+            "and a contoured low-wedge sole. Finished with a stitched Wellful woven tab on the "
+            "outer ankle strap."
+        ),
+        "specifications": {
+            "Audience": "Ladies",
+            "Color": "Black",
+            "Style": "Floral Ankle-Strap Low-Wedge Sandal",
+            "Closure": "Adjustable Gold-Tone Buckle",
+            "Footbed": "Contrast-Stitched Cushioned Insole",
+            "Outsole": "Contoured Low-Wedge Rubber",
+            "Branding": "Woven Wellful Ankle-Strap Tab",
+        },
+    },
+    {
+        "sku": "WFS-LD-06",
+        "slug": "wellful-sole-ladies-v-cut-ankle-bootie",
+        "name": "Wellful Sole — Ladies V-Cut Ankle Bootie",
+        "highlight_badge": "Ladies Collection",
+        "price_ghs": Decimal("220.00"),  # Placeholder — set real GHS price in Admin
+        "stock_quantity": 0,
+        "image_filename": "shoe6.webp",
+        "video_filename": "shoe6.mp4",
+        "description": (
+            "Sleek matte-black ladies' slip-on ankle bootie designed with a flattering side "
+            "V-cut collar, almond toe profile, contrast stitched welt, and a comfortable low "
+            "stacked wood-look block heel. Finished with a neat woven Wellful tag along the "
+            "outer collar."
+        ),
+        "specifications": {
+            "Audience": "Ladies",
+            "Color": "Matte Black",
+            "Style": "Slip-On V-Cut Ankle Bootie",
+            "Heel": "Low Stacked Wood-Look Block Heel",
+            "Toe Shape": "Almond Toe",
+            "Closure": "Slip-On",
+            "Branding": "Woven Wellful Collar Tab",
+        },
+    },
+    {
+        "sku": "WFS-LD-07",
+        "slug": "wellful-sole-ladies-elastic-strap-sandal",
+        "name": "Wellful Sole — Ladies Elastic-Strap White-Sole Sandal",
+        "highlight_badge": "Ladies Collection",
+        "price_ghs": Decimal("160.00"),  # Placeholder — set real GHS price in Admin
+        "stock_quantity": 0,
+        "image_filename": "shoe7.webp",
+        "video_filename": "shoe7.mp4",
+        "description": (
+            "Lightweight, breathable ladies' slip-on sandal built with wide, stretch-knit black "
+            "elastic straps that hug the foot comfortably, paired with a cushioned black footbed "
+            "and a sporty sculpted white sole. Finished with a stitched Wellful woven tab on the "
+            "upper strap."
+        ),
+        "specifications": {
+            "Audience": "Ladies",
+            "Color": "Black / White Sole",
+            "Style": "Elastic-Strap Comfort Sandal",
+            "Upper Material": "Breathable Stretch-Knit Elastic",
+            "Footbed": "Cushioned Matte Black",
+            "Outsole": "Lightweight Sculpted White Sole",
+            "Branding": "Woven Wellful Strap Tab",
+        },
+    },
+    {
+        "sku": "WFS-LD-08",
+        "slug": "wellful-sole-ladies-elastic-strap-sandal-edition-02",
+        "name": "Wellful Sole — Ladies Elastic-Strap Sandal (Edition 02)",
+        "highlight_badge": "Ladies Collection",
+        "price_ghs": Decimal("160.00"),  # Placeholder — set real GHS price in Admin
+        "stock_quantity": 0,
+        "image_filename": "shoe8.webp",
+        "video_filename": "shoe8.mp4",
+        "description": (
+            "Lightweight, breathable ladies' slip-on comfort sandal featuring stretch-knit black "
+            "elastic straps, a soft black footbed, and a sculpted white wedge outsole for all-day "
+            "walking support. Finished with a stitched Wellful woven tab on the outer strap."
+        ),
+        "specifications": {
+            "Audience": "Ladies",
+            "Color": "Black / White Sole",
+            "Style": "Elastic-Strap Comfort Sandal",
+            "Upper Material": "Breathable Stretch-Knit Elastic",
+            "Footbed": "Cushioned Matte Black",
+            "Outsole": "Lightweight Sculpted White Sole",
+            "Branding": "Woven Wellful Strap Tab",
+        },
+    },
 ]
 
 
