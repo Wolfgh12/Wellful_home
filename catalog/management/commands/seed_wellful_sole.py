@@ -154,31 +154,6 @@ SHOES = [
         },
     },
     {
-        "sku": "WFS-LD-07",
-        "slug": "wellful-sole-ladies-elastic-strap-sandal",
-        "name": "Wellful Sole — Ladies Elastic-Strap White-Sole Sandal",
-        "highlight_badge": "Ladies Collection",
-        "price_ghs": Decimal("160.00"),  # Placeholder — set real GHS price in Admin
-        "stock_quantity": 0,
-        "image_filename": "shoe7.webp",
-        "video_filename": "shoe7.mp4",
-        "description": (
-            "Lightweight, breathable ladies' slip-on sandal built with wide, stretch-knit black "
-            "elastic straps that hug the foot comfortably, paired with a cushioned black footbed "
-            "and a sporty sculpted white sole. Finished with a stitched Wellful woven tab on the "
-            "upper strap."
-        ),
-        "specifications": {
-            "Audience": "Ladies",
-            "Color": "Black / White Sole",
-            "Style": "Elastic-Strap Comfort Sandal",
-            "Upper Material": "Breathable Stretch-Knit Elastic",
-            "Footbed": "Cushioned Matte Black",
-            "Outsole": "Lightweight Sculpted White Sole",
-            "Branding": "Woven Wellful Strap Tab",
-        },
-    },
-    {
         "sku": "WFS-LD-08",
         "slug": "wellful-sole-ladies-elastic-strap-sandal-edition-02",
         "name": "Wellful Sole — Ladies Elastic-Strap Sandal (Edition 02)",
