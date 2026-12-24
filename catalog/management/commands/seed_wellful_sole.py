@@ -202,6 +202,27 @@ SHOES = [
             "Branding": "Woven Wellful Strap Tab",
         },
     },
+    {
+        "sku": "WFS-BLK-09",
+        "slug": "wellful-sole-black-edition-09",
+        "name": "Wellful Sole — Black Edition 09",
+        "highlight_badge": "",
+        "price_ghs": Decimal("180.00"),  # Placeholder — set real GHS price in Admin
+        "stock_quantity": 0,
+        "image_filename": "bbb.jpg",
+        "video_filename": "vid2.mp4",
+        "description": (
+            "Durable everyday black footwear from Wellful Sole with cushioned underfoot "
+            "support and multi-angle product showcase video. Update the title, price, and "
+            "stock in Django Admin or /portal/."
+        ),
+        "specifications": {
+            "Color": "Black",
+            "Brand": "Wellful Sole",
+            "Media": "bbb.jpg & vid2.mp4",
+            "Supply": "Wholesale Carton & Direct Order",
+        },
+    },
 ]
 
 
